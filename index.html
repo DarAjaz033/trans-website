@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Trans App – Kupwara Smart Transit Blueprint</title>
+<meta name="description" content="Complete smart transportation blueprint for Kupwara – passenger app, driver app, live GPS, booking, fares and admin panel."/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+<style>
+:root{
+  --p1:#7c3aed;--p2:#4f46e5;--p3:#0ea5e9;--p4:#06b6d4;
+  --g1:#f0abfc;--g2:#a78bfa;--g3:#60a5fa;--g4:#34d399;
+  --orange:#f97316;--pink:#ec4899;--yellow:#fbbf24;--red:#ef4444;
+  --bg:#fafafa;--surface:#ffffff;--border:#e2e8f0;
+  --text:#1e293b;--muted:#64748b;--light:#f8fafc;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden;line-height:1.6}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#f1f5f9}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--p1),var(--p3));border-radius:3px}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:.9rem 2rem;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);transition:all .3s}
+.nav-logo{display:flex;align-items:center;gap:.6rem;font-family:'Space Grotesk',sans-serif;font-size:1.25rem;font-weight:800;color:var(--p1)}
+.nav-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--p1),var(--p3));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.nav-links{display:flex;gap:1.5rem;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.85rem;font-weight:500;transition:color .2s}
+.nav-links a:hover{color:var(--p1)}
+.nav-cta{padding:.5rem 1.3rem;background:linear-gradient(135deg,var(--p1),var(--p3));border:none;border-radius:100px;color:#fff;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;box-shadow:0 4px 15px rgba(124,58,237,.3)}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 8px 25px rgba(124,58,237,.4)}
+
+/* BLOBS */
+.blob-wrap{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.35;animation:blobMove 12s ease-in-out infinite}
+@keyframes blobMove{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-30px) scale(1.1)}66%{transform:translate(-20px,20px) scale(.95)}}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:8rem 2rem 4rem;position:relative;overflow:hidden;background:linear-gradient(135deg,#fdf4ff 0%,#eff6ff 40%,#f0fdf4 100%)}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;padding:.45rem 1.1rem;background:linear-gradient(135deg,rgba(124,58,237,.12),rgba(14,165,233,.12));border:1.5px solid rgba(124,58,237,.25);border-radius:100px;font-size:.8rem;font-weight:600;color:var(--p1);margin-bottom:1.5rem;animation:fadeUp .8s ease both;position:relative;z-index:1}
+.hero h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(2.8rem,7vw,5.8rem);font-weight:800;line-height:1.06;color:var(--text);margin-bottom:1.2rem;position:relative;z-index:1;animation:fadeUp .8s .1s ease both}
+.g-text{background:linear-gradient(135deg,var(--p1),var(--pink),var(--p3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{max-width:620px;font-size:1.15rem;color:var(--muted);margin:0 auto 2.5rem;position:relative;z-index:1;animation:fadeUp .8s .2s ease both}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;position:relative;z-index:1;animation:fadeUp .8s .3s ease both}
+.btn-solid{display:inline-flex;align-items:center;gap:.5rem;padding:.9rem 2rem;background:linear-gradient(135deg,var(--p1),var(--p3));border:none;border-radius:14px;color:#fff;font-size:1rem;font-weight:600;cursor:pointer;text-decoration:none;box-shadow:0 8px 30px rgba(124,58,237,.35);transition:all .25s}
+.btn-solid:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(124,58,237,.45)}
+.btn-outline{display:inline-flex;align-items:center;gap:.5rem;padding:.9rem 2rem;background:#fff;border:2px solid var(--border);border-radius:14px;color:var(--text);font-size:1rem;font-weight:500;cursor:pointer;text-decoration:none;transition:all .25s}
+.btn-outline:hover{border-color:var(--p1);color:var(--p1);transform:translateY(-2px)}
+
+/* HERO PHONES */
+.hero-visual{display:flex;gap:1.5rem;justify-content:center;margin-top:3.5rem;position:relative;z-index:1;animation:fadeUp .8s .4s ease both;flex-wrap:wrap}
+.h-phone{width:160px;background:#fff;border-radius:28px;border:2px solid rgba(124,58,237,.15);padding:.7rem .6rem;box-shadow:0 20px 60px rgba(124,58,237,.12);animation:float 4s ease-in-out infinite}
+.h-phone:nth-child(2){animation-delay:.5s;animation-duration:4.5s}
+.h-phone:nth-child(3){animation-delay:1s;animation-duration:3.8s}
+.h-phone-label{font-size:.6rem;font-weight:700;text-align:center;margin-bottom:.5rem;padding:.3rem;border-radius:8px;color:#fff}
+.hl-p{background:linear-gradient(135deg,var(--p1),var(--pink))}
+.hl-d{background:linear-gradient(135deg,var(--orange),var(--yellow))}
+.hl-a{background:linear-gradient(135deg,var(--p2),var(--p3))}
+.h-screen{background:#f8fafc;border-radius:18px;overflow:hidden;aspect-ratio:9/16;position:relative}
+
+/* STATS */
+.stats-bar{display:flex;gap:1.5rem;flex-wrap:wrap;justify-content:center;margin-top:3rem;position:relative;z-index:1;animation:fadeUp .8s .5s ease both}
+.stat-pill{padding:.8rem 1.5rem;background:#fff;border:1.5px solid var(--border);border-radius:14px;text-align:center;box-shadow:0 4px 15px rgba(0,0,0,.05)}
+.stat-num{font-family:'Space Grotesk',sans-serif;font-size:1.8rem;font-weight:800;background:linear-gradient(135deg,var(--p1),var(--p3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-lbl{font-size:.72rem;color:var(--muted);margin-top:.1rem}
+
+/* SECTIONS */
+section{padding:6rem 2rem;position:relative;overflow:hidden}
+.container{max-width:1200px;margin:0 auto;position:relative;z-index:2}
+.sec-tag{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .9rem;border-radius:100px;font-size:.78rem;font-weight:600;margin-bottom:.9rem}
+.sec-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;color:var(--text);margin-bottom:1rem}
+.sec-sub{font-size:1.05rem;color:var(--muted);max-width:580px}
+.center{text-align:center;display:flex;flex-direction:column;align-items:center}
+
+/* SECTION BACKGROUNDS */
+.sec-gradient-1{background:linear-gradient(135deg,#fdf4ff 0%,#eff6ff 100%)}
+.sec-gradient-2{background:linear-gradient(135deg,#f0fdf4 0%,#ecfeff 100%)}
+.sec-gradient-3{background:linear-gradient(135deg,#fff7ed 0%,#fdf4ff 100%)}
+.sec-gradient-4{background:linear-gradient(135deg,#eff6ff 0%,#f0f9ff 100%)}
+.sec-white{background:#fff}
+
+/* HOW IT WORKS FLOW */
+.flow-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;margin-top:3rem}
+.flow-step{background:#fff;border-radius:20px;padding:1.8rem;border:1.5px solid var(--border);position:relative;transition:all .3s;text-align:center;opacity:0;transform:translateY(30px)}
+.flow-step.vis{animation:fadeUp .6s ease forwards}
+.flow-step:hover{transform:translateY(-6px);box-shadow:0 20px 50px rgba(0,0,0,.08)}
+.step-num{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:800;color:#fff;margin:0 auto .9rem;font-family:'Space Grotesk',sans-serif}
+.flow-step h4{font-weight:700;color:var(--text);margin-bottom:.4rem;font-size:1rem}
+.flow-step p{font-size:.85rem;color:var(--muted)}
+.flow-arrow{display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:var(--border);padding-top:2rem}
+
+/* BOOKING FLOW */
+.booking-flow{display:flex;gap:0;margin-top:3rem;overflow-x:auto;padding-bottom:1rem}
+.bf-step{min-width:180px;flex:1;position:relative}
+.bf-step:not(:last-child)::after{content:'→';position:absolute;right:-16px;top:50%;transform:translateY(-100%);font-size:1.5rem;color:var(--p3);font-weight:700;z-index:2}
+.bf-card{background:#fff;border-radius:18px;padding:1.4rem;border:2px solid;text-align:center;transition:all .3s;cursor:default;height:100%}
+.bf-card:hover{transform:translateY(-6px)}
+.bf-icon{font-size:2rem;margin-bottom:.7rem}
+.bf-title{font-weight:700;font-size:.9rem;color:var(--text);margin-bottom:.4rem}
+.bf-desc{font-size:.78rem;color:var(--muted);line-height:1.5}
+.bf-num{display:inline-block;width:22px;height:22px;border-radius:50%;color:#fff;font-size:.7rem;font-weight:700;line-height:22px;text-align:center;margin-bottom:.6rem}
+
+/* PHONE GRID */
+.phone-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2rem;margin-top:3rem;align-items:start}
+.phone-showcase{text-align:center}
+.ps-label{font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:.8rem;text-transform:uppercase;letter-spacing:.05em}
+.phone-frame{background:#fff;border-radius:36px;padding:1rem .9rem;box-shadow:0 20px 60px rgba(0,0,0,.12);border:2px solid var(--border);width:200px;margin:0 auto;animation:float 5s ease-in-out infinite}
+.phone-screen{background:#f8fafc;border-radius:26px;overflow:hidden;aspect-ratio:9/18;position:relative}
+.ps-screen-inner{padding:.7rem;height:100%;display:flex;flex-direction:column;gap:.4rem}
+
+/* SCREEN ELEMENTS */
+.scr-header{border-radius:10px;padding:.5rem .6rem;font-size:.55rem;font-weight:700;color:#fff}
+.scr-card{background:#fff;border-radius:8px;padding:.5rem;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.scr-map{border-radius:10px;flex:1;min-height:60px;position:relative;overflow:hidden}
+.scr-btn{border-radius:8px;padding:.4rem;text-align:center;font-size:.55rem;font-weight:700;color:#fff;cursor:default}
+.scr-input{background:#f1f5f9;border-radius:6px;padding:.35rem .5rem;font-size:.5rem;color:var(--muted);display:flex;align-items:center;gap:.3rem}
+.scr-row{display:flex;gap:.3rem;align-items:center}
+.scr-badge{border-radius:100px;padding:.15rem .4rem;font-size:.48rem;font-weight:600}
+
+/* DRIVER REG FLOW */
+.reg-timeline{margin-top:3rem;position:relative}
+.reg-timeline::before{content:'';position:absolute;left:28px;top:0;bottom:0;width:3px;background:linear-gradient(var(--p1),var(--p3),var(--g4));border-radius:2px}
+.reg-step{display:flex;gap:1.5rem;margin-bottom:2rem;opacity:0;transform:translateX(-30px)}
+.reg-step.vis{animation:slideRight .6s ease forwards}
+.reg-icon{width:56px;height:56px;flex-shrink:0;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#fff;position:relative;z-index:1}
+.reg-body{background:#fff;border-radius:16px;padding:1.2rem 1.5rem;flex:1;border:1.5px solid var(--border);transition:all .3s}
+.reg-body:hover{box-shadow:0 10px 30px rgba(0,0,0,.08);transform:translateX(4px)}
+.reg-body h4{font-weight:700;color:var(--text);margin-bottom:.3rem}
+.reg-body p{font-size:.875rem;color:var(--muted)}
+.reg-body .reg-detail{margin-top:.7rem;display:flex;flex-wrap:wrap;gap:.4rem}
+.reg-chip{padding:.25rem .65rem;border-radius:100px;font-size:.75rem;font-weight:500;border:1.5px solid}
+
+/* FEATURE CARDS */
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.5rem;margin-top:3rem}
+.feat-card{background:#fff;border-radius:20px;padding:1.8rem;border:1.5px solid var(--border);transition:all .3s;opacity:0;transform:translateY(20px)}
+.feat-card.vis{animation:fadeUp .5s ease forwards}
+.feat-card:hover{transform:translateY(-5px);box-shadow:0 15px 40px rgba(0,0,0,.08)}
+.fc-icon{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:1rem}
+.feat-card h4{font-weight:700;color:var(--text);margin-bottom:.4rem}
+.feat-card p{font-size:.875rem;color:var(--muted);line-height:1.6}
+.feat-card .how{margin-top:.8rem;font-size:.78rem;color:var(--p1);font-weight:600;display:flex;align-items:center;gap:.3rem}
+
+/* GPS ANIMATION */
+.gps-demo{background:#fff;border-radius:24px;padding:2rem;border:1.5px solid var(--border);position:relative;overflow:hidden;min-height:360px;box-shadow:0 10px 40px rgba(14,165,233,.1)}
+.map-canvas{width:100%;height:260px;background:linear-gradient(135deg,#e0f2fe,#dbeafe,#ede9fe);border-radius:16px;position:relative;overflow:hidden}
+.map-roads{position:absolute;inset:0}
+.road-h{position:absolute;height:3px;background:rgba(255,255,255,.7);border-radius:2px}
+.road-v{position:absolute;width:3px;background:rgba(255,255,255,.7);border-radius:2px}
+.map-stop{position:absolute;width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 8px currentColor}
+.map-vehicle{position:absolute;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#fff;box-shadow:0 0 15px currentColor}
+.vehicle-ring{position:absolute;width:34px;height:34px;border-radius:50%;border:2px solid currentColor;animation:vRing 2s ease-out infinite}
+@keyframes vRing{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.5);opacity:0}}
+.bus1{background:linear-gradient(135deg,var(--p1),var(--p2));color:rgba(124,58,237,.5);animation:bus1move 8s linear infinite}
+.bus2{background:linear-gradient(135deg,var(--orange),var(--yellow));color:rgba(249,115,22,.5);animation:bus2move 11s linear infinite;animation-delay:-3s}
+.bus3{background:linear-gradient(135deg,var(--g4),var(--p3));color:rgba(52,211,153,.5);animation:bus3move 9s linear infinite;animation-delay:-5s}
+@keyframes bus1move{0%{top:20%;left:5%}25%{top:45%;left:40%}50%{top:65%;left:75%}75%{top:30%;left:60%}100%{top:20%;left:5%}}
+@keyframes bus2move{0%{top:70%;left:20%}33%{top:20%;left:60%}66%{top:50%;left:85%}100%{top:70%;left:20%}}
+@keyframes bus3move{0%{top:40%;left:80%}50%{top:10%;left:20%}100%{top:40%;left:80%}}
+.gps-stream{margin-top:1rem;background:#f8fafc;border-radius:12px;padding:1rem;font-family:monospace;font-size:.72rem;display:flex;flex-direction:column;gap:.3rem}
+.gs-line{display:flex;align-items:center;gap:.5rem;padding:.25rem .5rem;border-radius:6px;animation:gsFade 2s ease infinite}
+@keyframes gsFade{0%,100%{opacity:.7}50%{opacity:1}}
+
+/* FARE VISUAL */
+.fare-visual{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:3rem;align-items:start}
+@media(max-width:768px){.fare-visual{grid-template-columns:1fr}}
+.fare-card{background:#fff;border-radius:20px;padding:2rem;border:1.5px solid var(--border);box-shadow:0 8px 30px rgba(0,0,0,.06)}
+.fare-route{display:flex;align-items:center;justify-content:space-between;padding:.9rem 0;border-bottom:1.5px solid var(--border)}
+.fare-route:last-child{border-bottom:none}
+.fr-info h5{font-weight:700;color:var(--text);font-size:.95rem}
+.fr-info span{font-size:.78rem;color:var(--muted)}
+.fr-price{font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:800;color:var(--p1)}
+.fr-badge{font-size:.7rem;font-weight:600;padding:.2rem .6rem;border-radius:100px;background:rgba(16,185,129,.1);color:#059669;border:1px solid rgba(16,185,129,.2)}
+
+/* ADMIN DASHBOARD */
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;margin-top:3rem}
+.admin-card{background:#fff;border-radius:20px;padding:1.5rem;border:1.5px solid var(--border);transition:all .3s;opacity:0;transform:scale(.95)}
+.admin-card.vis{animation:scaleIn .5s ease forwards}
+.admin-card:hover{transform:translateY(-4px);box-shadow:0 15px 40px rgba(0,0,0,.08)}
+@keyframes scaleIn{to{opacity:1;transform:scale(1)}}
+.ac-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.ac-icon{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.ac-badge{font-size:.7rem;font-weight:600;padding:.2rem .6rem;border-radius:100px}
+.ac-num{font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:800;color:var(--text)}
+.ac-label{font-size:.8rem;color:var(--muted);margin-top:.2rem}
+.ac-bar{height:4px;border-radius:2px;margin-top:1rem;background:var(--border);overflow:hidden}
+.ac-fill{height:100%;border-radius:2px;animation:barGrow 2s ease forwards}
+@keyframes barGrow{from{width:0}to{width:var(--w)}}
+
+/* FUTURE FEATURES */
+.future-sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2rem;margin-top:3rem}
+.future-block{background:#fff;border-radius:24px;padding:2rem;border:1.5px solid var(--border);transition:all .3s;position:relative;overflow:hidden}
+.future-block::before{content:'';position:absolute;inset:0;opacity:.04;z-index:0}
+.future-block:hover{transform:translateY(-5px);box-shadow:0 20px 50px rgba(0,0,0,.1)}
+.fb-header{display:flex;align-items:center;gap:.75rem;margin-bottom:1.2rem;position:relative;z-index:1}
+.fb-icon{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.fb-header h4{font-weight:700;color:var(--text);font-size:1rem}
+.fb-header span{font-size:.72rem;color:var(--muted)}
+.fb-steps{position:relative;z-index:1}
+.fb-step{display:flex;gap:.7rem;margin-bottom:.7rem;align-items:flex-start}
+.fb-dot{width:20px;height:20px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;color:#fff;margin-top:.1rem}
+.fb-step p{font-size:.83rem;color:var(--muted);line-height:1.5}
+
+/* ROADMAP */
+.roadmap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem}
+@media(max-width:768px){.roadmap-grid{grid-template-columns:1fr}}
+.rm-card{border-radius:24px;padding:2rem;position:relative;overflow:hidden;transition:all .3s;opacity:0;transform:translateY(30px)}
+.rm-card.vis{animation:fadeUp .6s ease forwards}
+.rm-card:hover{transform:translateY(-6px)}
+.rm-1{background:linear-gradient(135deg,#ede9fe,#dbeafe)}
+.rm-2{background:linear-gradient(135deg,#fce7f3,#ede9fe)}
+.rm-3{background:linear-gradient(135deg,#fef3c7,#fce7f3)}
+.rm-phase-num{font-family:'Space Grotesk',sans-serif;font-size:3rem;font-weight:900;opacity:.15;position:absolute;right:1.5rem;top:.5rem;color:var(--text)}
+.rm-badge{display:inline-flex;align-items:center;gap:.3rem;padding:.3rem .8rem;border-radius:100px;font-size:.75rem;font-weight:600;margin-bottom:1rem;color:#fff}
+.rm-card h3{font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:800;color:var(--text);margin-bottom:.3rem}
+.rm-duration{font-size:.8rem;color:var(--muted);margin-bottom:1.2rem;display:flex;align-items:center;gap:.3rem}
+.rm-list{list-style:none}
+.rm-list li{padding:.4rem 0;font-size:.875rem;color:var(--text);border-bottom:1px solid rgba(0,0,0,.06);display:flex;align-items:center;gap:.5rem}
+.rm-list li:last-child{border-bottom:none}
+.rm-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* DB SCHEMA */
+.db-flow{display:flex;gap:1rem;overflow-x:auto;padding:1rem 0;margin-top:2rem}
+.db-table{min-width:180px;background:#fff;border-radius:16px;border:1.5px solid var(--border);overflow:hidden;flex-shrink:0;transition:all .3s}
+.db-table:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,.1)}
+.dbt-head{padding:.8rem 1rem;font-size:.8rem;font-weight:700;color:#fff}
+.dbt-field{padding:.4rem 1rem;font-size:.75rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.dbt-field:hover{background:#f8fafc}
+.dbt-key{font-family:monospace;color:var(--p1)}
+.dbt-type{font-size:.68rem;padding:.1rem .4rem;border-radius:4px;font-weight:500}
+
+/* TECH STACK */
+.tech-pills{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;margin-top:3rem}
+.tech-pill{background:#fff;border-radius:20px;padding:1.5rem;border:1.5px solid var(--border);display:flex;align-items:center;gap:1rem;transition:all .3s;opacity:0;transform:translateX(-20px)}
+.tech-pill.vis{animation:slideRight .5s ease forwards}
+.tech-pill:hover{transform:translateX(4px);box-shadow:0 8px 25px rgba(0,0,0,.08)}
+.tp-icon{width:50px;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0}
+.tp-name{font-weight:700;color:var(--text);font-size:.95rem}
+.tp-desc{font-size:.78rem;color:var(--muted)}
+.tp-why{margin-top:.4rem;font-size:.73rem;font-weight:600;display:flex;align-items:center;gap:.3rem}
+
+/* CTA */
+.cta-box{background:linear-gradient(135deg,var(--p1),var(--pink),var(--p3));border-radius:32px;padding:5rem 2rem;text-align:center;position:relative;overflow:hidden}
+.cta-box h2{font-family:'Space Grotesk',sans-serif;font-size:clamp(2rem,5vw,3rem);font-weight:800;color:#fff;margin-bottom:1rem}
+.cta-box p{color:rgba(255,255,255,.8);font-size:1.1rem;margin-bottom:2.5rem;max-width:560px;margin-left:auto;margin-right:auto}
+.cta-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.btn-white{display:inline-flex;align-items:center;gap:.5rem;padding:.9rem 2rem;background:#fff;border:none;border-radius:14px;color:var(--p1);font-size:1rem;font-weight:700;cursor:pointer;text-decoration:none;transition:all .25s;box-shadow:0 8px 25px rgba(0,0,0,.15)}
+.btn-white:hover{transform:translateY(-3px);box-shadow:0 14px 35px rgba(0,0,0,.2)}
+.btn-ghost2{display:inline-flex;align-items:center;gap:.5rem;padding:.9rem 2rem;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.4);border-radius:14px;color:#fff;font-size:1rem;font-weight:600;cursor:pointer;text-decoration:none;transition:all .25s;backdrop-filter:blur(10px)}
+.btn-ghost2:hover{background:rgba(255,255,255,.25)}
+
+/* FOOTER */
+footer{background:#1e293b;padding:3rem 2rem;text-align:center;color:rgba(255,255,255,.6);font-size:.85rem}
+footer .f-logo{font-family:'Space Grotesk',sans-serif;font-size:1.2rem;font-weight:800;color:#fff;margin-bottom:.5rem}
+footer .f-logo span{background:linear-gradient(135deg,var(--g1),var(--g3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideRight{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:translateX(0)}}
+
+/* NOTIFICATION ANIM */
+.notif-demo{display:flex;flex-direction:column;gap:.5rem;margin-top:1.5rem}
+.notif-card{background:#fff;border-radius:14px;padding:.8rem 1rem;border:1.5px solid var(--border);display:flex;align-items:center;gap:.8rem;box-shadow:0 4px 15px rgba(0,0,0,.06);animation:notifSlide .5s ease both}
+@keyframes notifSlide{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+.notif-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.notif-title{font-weight:700;font-size:.8rem;color:var(--text)}
+.notif-sub{font-size:.72rem;color:var(--muted)}
+
+/* SECTION DIVIDERS */
+.wave{width:100%;overflow:hidden;line-height:0}
+.wave svg{display:block;width:100%}
+
+/* TAGS */
+.tag-purple{background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.25);color:var(--p1)}
+.tag-blue{background:rgba(14,165,233,.1);border:1px solid rgba(14,165,233,.25);color:var(--p3)}
+.tag-orange{background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.25);color:var(--orange)}
+.tag-green{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25);color:#059669}
+.tag-pink{background:rgba(236,72,153,.1);border:1px solid rgba(236,72,153,.25);color:var(--pink)}
+
+/* PROGRESS BAR */
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--p1),var(--pink),var(--p3));z-index:9999;width:0%;transition:width .1s linear;border-radius:0 2px 2px 0}
+
+/* RIPPLE */
+.ripple-wrap{position:relative;overflow:hidden;cursor:pointer}
+.ripple-wave{position:absolute;border-radius:50%;transform:scale(0);animation:rippleAnim .6s linear;pointer-events:none;background:rgba(255,255,255,.4)}
+@keyframes rippleAnim{to{transform:scale(4);opacity:0}}
+
+/* ANIMATED TABS */
+.atabs-wrap{background:#fff;border-radius:28px;padding:2.5rem;border:1.5px solid var(--border);box-shadow:0 8px 40px rgba(124,58,237,.08);margin-top:3rem;overflow:hidden}
+.atabs-nav{display:flex;gap:.5rem;background:#f8fafc;border-radius:16px;padding:.4rem;margin-bottom:2rem;position:relative}
+.atab-btn{flex:1;padding:.7rem 1rem;border:none;background:transparent;border-radius:12px;font-size:.9rem;font-weight:600;color:var(--muted);cursor:pointer;transition:color .3s;position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:.4rem}
+.atab-btn.active{color:#fff}
+.atabs-slider{position:absolute;height:calc(100% - .8rem);top:.4rem;border-radius:12px;transition:all .4s cubic-bezier(.4,0,.2,1)}
+.atab-panel{display:none;animation:tabFadeIn .4s ease}
+.atab-panel.active{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center}
+@keyframes tabFadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){.atab-panel.active{grid-template-columns:1fr}}
+
+/* SCROLL TO TOP */
+#scrolltop{position:fixed;bottom:1.5rem;right:1.5rem;width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--p1),var(--p3));border:none;color:#fff;font-size:1.1rem;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 8px 25px rgba(124,58,237,.4);z-index:999;transition:all .3s}
+#scrolltop.show{display:flex}
+#scrolltop:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(124,58,237,.5)}
+
+/* HAMBURGER */
+.hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:.3rem}
+.hamburger span{display:block;width:22px;height:2.5px;background:var(--p1);border-radius:2px;transition:all .3s}
+.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+.mobile-menu{display:none;position:fixed;top:64px;left:0;right:0;background:#fff;border-bottom:1px solid var(--border);padding:1rem 2rem;flex-direction:column;gap:.8rem;z-index:999;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.mobile-menu.open{display:flex}
+.mobile-menu a{color:var(--text);text-decoration:none;font-weight:600;font-size:1rem;padding:.5rem 0;border-bottom:1px solid var(--border)}
+.mobile-menu a:last-child{border-bottom:none}
+
+@media(max-width:768px){
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  .booking-flow{flex-direction:column}
+  .bf-step::after{display:none}
+  .reg-timeline::before{display:none}
+  .fare-visual{grid-template-columns:1fr}
+  .atabs-nav{flex-wrap:wrap}
+  .atab-btn{font-size:.78rem;padding:.5rem .6rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ── PROGRESS BAR ── -->
+<div id="progress-bar"></div>
+
+<!-- ── NAV ── -->
+<nav id="nav">
+  <div class="nav-logo">
+    <div class="nav-icon">🚌</div>
+    Trans<span style="background:linear-gradient(135deg,var(--pink),var(--p3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">App</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#how" class="nav-link">How It Works</a></li>
+    <li><a href="#booking" class="nav-link">Booking</a></li>
+    <li><a href="#driver" class="nav-link">Driver</a></li>
+    <li><a href="#gps" class="nav-link">GPS</a></li>
+    <li><a href="#future" class="nav-link">Future</a></li>
+    <li><a href="#roadmap" class="nav-link">Roadmap</a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:.8rem">
+    <button class="nav-cta ripple-wrap" onclick="window.print()">📄 Save as PDF</button>
+    <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#how" onclick="closeMenu()">🔍 How It Works</a>
+  <a href="#booking" onclick="closeMenu()">🎫 Booking Flow</a>
+  <a href="#driver" onclick="closeMenu()">🚌 Driver App</a>
+  <a href="#gps" onclick="closeMenu()">📡 GPS Tracking</a>
+  <a href="#future" onclick="closeMenu()">🚀 Future Features</a>
+  <a href="#roadmap" onclick="closeMenu()">🗺️ Roadmap</a>
+</div>
+
+<!-- Scroll to top -->
+<button id="scrolltop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">↑</button>
+
+<!-- ── HERO ── -->
+<section class="hero" id="home">
+  <div class="blob-wrap">
+    <div class="blob" style="width:500px;height:500px;background:linear-gradient(135deg,#c4b5fd,#818cf8);top:-150px;left:-100px;animation-delay:0s"></div>
+    <div class="blob" style="width:400px;height:400px;background:linear-gradient(135deg,#fda4af,#f9a8d4);bottom:-100px;right:-50px;animation-delay:-4s"></div>
+    <div class="blob" style="width:300px;height:300px;background:linear-gradient(135deg,#6ee7b7,#67e8f9);bottom:30%;left:20%;animation-delay:-8s"></div>
+    <div class="blob" style="width:250px;height:250px;background:linear-gradient(135deg,#fcd34d,#fb923c);top:40%;right:10%;animation-delay:-2s;opacity:.25"></div>
+  </div>
+
+  <div class="hero-badge">
+    <div style="width:6px;height:6px;background:#10b981;border-radius:50%;animation:float 1s ease-in-out infinite"></div>
+    Kupwara Smart Transit — Blueprint v2.0
+  </div>
+
+  <h1>Smart Transport for<br/><span class="g-text">Kupwara, Kashmir</span></h1>
+
+  <p>A complete live transportation platform — passengers track buses in real time, drivers share GPS, and admins manage everything from one dashboard.</p>
+
+  <div class="hero-btns">
+    <a href="#how" class="btn-solid"><i class="fas fa-play-circle"></i> See How It Works</a>
+    <a href="#booking" class="btn-outline"><i class="fas fa-ticket-alt"></i> Booking Flow</a>
+  </div>
+
+  <!-- Mini phone previews -->
+  <div class="hero-visual">
+    <!-- Passenger mini -->
+    <div class="h-phone">
+      <div class="h-phone-label hl-p">🧑‍💼 Passenger</div>
+      <div class="h-screen">
+        <div style="padding:.4rem;height:100%;display:flex;flex-direction:column;gap:.3rem;background:linear-gradient(180deg,#ede9fe,#dbeafe)">
+          <div style="background:rgba(255,255,255,.8);border-radius:8px;padding:.3rem .4rem;font-size:.45rem;font-weight:700;color:var(--p1)">📍 Kupwara → Handwara</div>
+          <div style="flex:1;background:rgba(255,255,255,.5);border-radius:8px;position:relative;overflow:hidden">
+            <div style="position:absolute;top:30%;left:15%;width:8px;height:8px;background:var(--p1);border-radius:50%;box-shadow:0 0 8px var(--p1);animation:mapPulse 1.5s ease infinite"></div>
+            <div style="position:absolute;top:55%;left:55%;width:8px;height:8px;background:var(--orange);border-radius:50%;box-shadow:0 0 8px var(--orange);animation:mapPulse 1.5s ease .5s infinite"></div>
+            <div style="position:absolute;top:20%;left:65%;width:6px;height:6px;background:var(--g4);border-radius:50%;box-shadow:0 0 6px var(--g4)"></div>
+          </div>
+          <div style="background:rgba(255,255,255,.9);border-radius:8px;padding:.3rem .4rem;font-size:.45rem">
+            <div style="font-weight:700;color:var(--text)">🚌 Bus KW-04 · 6 min away</div>
+            <div style="color:var(--muted)">₹50 fixed · 3 seats left</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Driver mini -->
+    <div class="h-phone" style="animation-delay:.5s">
+      <div class="h-phone-label hl-d">🚌 Driver</div>
+      <div class="h-screen">
+        <div style="padding:.4rem;height:100%;display:flex;flex-direction:column;gap:.3rem;background:linear-gradient(180deg,#fff7ed,#fef9c3)">
+          <div style="background:linear-gradient(135deg,var(--orange),var(--yellow));border-radius:8px;padding:.3rem .4rem;font-size:.45rem;font-weight:700;color:#fff">🟢 TRIP ACTIVE</div>
+          <div style="background:rgba(255,255,255,.85);border-radius:8px;padding:.4rem;font-size:.45rem">
+            <div style="color:var(--muted)">Today's Earnings</div>
+            <div style="font-size:1rem;font-weight:800;color:var(--orange)">₹1,240</div>
+          </div>
+          <div style="background:rgba(255,255,255,.7);border-radius:8px;flex:1;display:flex;align-items:center;justify-content:center;font-size:.55rem;color:var(--muted)">📡 GPS Live</div>
+          <div style="background:rgba(255,255,255,.85);border-radius:8px;padding:.3rem;display:flex;justify-content:space-between;font-size:.45rem">
+            <span>🪑 4/12 seats</span>
+            <span style="background:var(--orange);color:#fff;border-radius:4px;padding:.1rem .3rem">FULL?</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin mini -->
+    <div class="h-phone" style="animation-delay:1s">
+      <div class="h-phone-label hl-a">🖥️ Admin</div>
+      <div class="h-screen">
+        <div style="padding:.4rem;height:100%;display:flex;flex-direction:column;gap:.3rem;background:linear-gradient(180deg,#eff6ff,#ecfdf5)">
+          <div style="background:linear-gradient(135deg,var(--p2),var(--p3));border-radius:8px;padding:.3rem .4rem;font-size:.45rem;font-weight:700;color:#fff">📊 Dashboard</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:.2rem">
+            <div style="background:rgba(255,255,255,.9);border-radius:6px;padding:.3rem;text-align:center;font-size:.4rem"><div style="font-weight:800;font-size:.65rem;color:var(--p2)">24</div>Vehicles</div>
+            <div style="background:rgba(255,255,255,.9);border-radius:6px;padding:.3rem;text-align:center;font-size:.4rem"><div style="font-weight:800;font-size:.65rem;color:var(--g4)">18</div>Active</div>
+            <div style="background:rgba(255,255,255,.9);border-radius:6px;padding:.3rem;text-align:center;font-size:.4rem"><div style="font-weight:800;font-size:.65rem;color:var(--orange)">5</div>Routes</div>
+            <div style="background:rgba(255,255,255,.9);border-radius:6px;padding:.3rem;text-align:center;font-size:.4rem"><div style="font-weight:800;font-size:.65rem;color:var(--pink)">₹48K</div>Today</div>
+          </div>
+          <div style="background:rgba(255,255,255,.7);border-radius:8px;flex:1;font-size:.42rem;padding:.3rem;color:var(--muted)">🔴 3 complaints · 2 pending</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-pill"><div class="stat-num counter" data-t="5">0</div><div class="stat-lbl">Key Routes</div></div>
+    <div class="stat-pill"><div class="stat-num counter" data-t="3">0</div><div class="stat-lbl">App Types</div></div>
+    <div class="stat-pill"><div class="stat-num counter" data-t="10">0</div><div class="stat-lbl">Sec GPS Update</div></div>
+    <div class="stat-pill"><div class="stat-num counter" data-t="100">0</div><div class="stat-lbl">% Transparent Fare</div></div>
+  </div>
+</section>
+
+<!-- ── APP SHOWCASE TABS ── -->
+<section style="background:#fff;padding:5rem 2rem" id="apps">
+  <div class="container center">
+    <div class="sec-tag tag-purple"><i class="fas fa-mobile-alt"></i> Three Apps</div>
+    <h2 class="sec-title">Passenger · Driver · Admin</h2>
+    <p class="sec-sub">Click each tab to explore the features of every app in the ecosystem.</p>
+  </div>
+  <div class="container">
+    <div class="atabs-wrap">
+      <!-- Tab nav -->
+      <div class="atabs-nav" id="atabs-nav">
+        <div class="atabs-slider" id="atabs-slider" style="background:linear-gradient(135deg,var(--p1),var(--pink))"></div>
+        <button class="atab-btn active ripple-wrap" data-tab="0" onclick="switchAtab(0)">🧑‍💼 Passenger App</button>
+        <button class="atab-btn ripple-wrap" data-tab="1" onclick="switchAtab(1)">🚌 Driver App</button>
+        <button class="atab-btn ripple-wrap" data-tab="2" onclick="switchAtab(2)">🖥️ Admin Panel</button>
+      </div>
+
+      <!-- Tab 0: Passenger -->
+      <div class="atab-panel active" id="atab-0">
+        <div>
+          <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:800;color:var(--text);margin-bottom:1.2rem">What passengers can do</h3>
+          <div style="display:flex;flex-direction:column;gap:.7rem">
+            <div style="display:flex;align-items:center;gap:.8rem;background:#fdf4ff;border-radius:12px;padding:.8rem 1rem">
+              <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--p1),var(--pink));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0">🗺️</div>
+              <div><div style="font-weight:700;font-size:.9rem;color:var(--text)">Live vehicle map</div><div style="font-size:.78rem;color:var(--muted)">See all buses and sumos moving on Google Maps in real time</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:.8rem;background:#eff6ff;border-radius:12px;padding:.8rem 1rem">
+              <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--p3),var(--p4));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0">⏱️</div>
+              <div><div style="font-weight:700;font-size:.9rem;color:var(--text)">Estimated arrival time</div><div style="font-size:.78rem;color:var(--muted)">Know exactly when your vehicle reaches your stop</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:.8rem;background:#fef3c7;border-radius:12px;padding:.8rem 1rem">
+              <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--orange),var(--yellow));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0">💰</div>
+              <div><div style="font-weight:700;font-size:.9rem;color:var(--text)">Fare shown before booking</div><div style="font-size:.78rem;color:var(--muted)">Fixed fare displayed — zero surprises, zero disputes</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:.8rem;background:#fce7f3;border-radius:12px;padding:.8rem 1rem">
+              <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--pink),var(--p1));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0">🪑</div>
+              <div><div style="font-weight:700;font-size:.9rem;color:var(--text)">Seat selection + availability</div><div style="font-size:.78rem;color:var(--muted)">Visual seat map — pick your seat before you go to the stop</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:.8rem;background:#f0fdf4;border-radius:12px;padding:.8rem 1rem">
+              <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--g4),#059669);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0">📞</div>
+              <div><div style="font-weight:700;font-size:.9rem;color:var(--text)">Driver contact number</div><div style="font-size:.78rem;color:var(--muted)">Call the driver directly — one tap away</div></div>
+            </div>
+          </div>
+        </div>
+        <!-- Phone mockup -->
+        <div style="text-align:center">
+          <div style="width:200px;margin:0 auto;background:#fff;border-radius:36px;border:2px solid rgba(124,58,237,.2);padding:1rem .9rem;box-shadow:0 20px 60px rgba(124,58,237,.15);animation:float 5s ease-in-out infinite">
+            <div style="background:#f8fafc;border-radius:26px;overflow:hidden;aspect-ratio:9/18;position:relative">
+              <div style="padding:.6rem;height:100%;display:flex;flex-direction:column;gap:.35rem;background:linear-gradient(180deg,#fdf4ff,#eff6ff)">
+                <div style="background:linear-gradient(135deg,var(--p1),var(--pink));border-radius:10px;padding:.4rem .6rem;font-size:.5rem;font-weight:700;color:#fff">📍 Kupwara → Handwara</div>
+                <div style="flex:1;background:rgba(255,255,255,.6);border-radius:10px;position:relative;overflow:hidden">
+                  <div style="position:absolute;top:28%;left:15%;width:10px;height:10px;background:var(--p1);border-radius:50%;box-shadow:0 0 10px var(--p1);animation:mapPulse 1.5s ease infinite"></div>
+                  <div style="position:absolute;top:60%;left:55%;width:10px;height:10px;background:var(--orange);border-radius:50%;box-shadow:0 0 10px var(--orange);animation:mapPulse 1.5s ease .5s infinite"></div>
+                  <div style="position:absolute;top:20%;left:70%;width:8px;height:8px;background:var(--g4);border-radius:50%;box-shadow:0 0 6px var(--g4)"></div>
+                  <div style="position:absolute;top:45%;left:35%;width:8px;height:8px;background:var(--pink);border-radius:50%;box-shadow:0 0 6px var(--pink)"></div>
+                </div>
+                <div style="background:rgba(255,255,255,.95);border-radius:10px;padding:.4rem .5rem">
+                  <div style="font-weight:700;font-size:.5rem;color:var(--text)">🚌 Bus KW-04 · 6 min away</div>
+                  <div style="color:var(--muted);font-size:.45rem">₹50 fixed · 4 seats · Handwara</div>
+                </div>
+                <div style="background:linear-gradient(135deg,var(--p1),var(--p3));border-radius:8px;padding:.35rem;text-align:center;font-size:.5rem;font-weight:700;color:#fff">Book Seat →</div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:1rem;font-size:.8rem;font-weight:600;color:var(--p1)">Passenger App Screen</div>
+        </div>
+      </div>
+
+      <!-- Tab 1: Driver -->
+      <div class="atab-panel" id="atab-1">
+        <div>
+          <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:800;color:var(--text);margin-bottom:1.2rem">What drivers can do</h3>
+          <div style="display:flex;flex-direction:column;gap:.7rem">
+            <div style="display:flex;align-items:center;gap:.8rem;background:#fff7ed;border-radius:12px;padding:.8rem 1rem">
+              <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--orange),var(--yellow));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0">🟢</div>
+              <div><div style="font-weight:700;font-size:.9rem;color:var(--text)">Start / Stop trip with one tap</div><div style="font-size:.78rem;color:var(--muted)">GPS starts broadcasting automatically when trip is active</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:.8rem;background:#fdf4ff;border-radius:12px;padding:.8rem 1rem">
+              <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--p1),var(--p2));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0">📡</div>
+              <div><div style="font-weight:700;font-size:.9rem;color:var(--text)">Auto GPS sharing (background)</div><div style="font-size:.78rem;color:var(--muted)">Works even when phone screen is off — no driver action needed</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:.8rem;background:#f0fdf4;border-radius:12px;padding:.8rem 1rem">
+              <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--g4),var(--p3));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0">✅</div>
+              <div><div style="font-weight:700;font-size:.9rem;color:var(--text)">Accept / decline bookings</div><div style="font-size:.78rem;color:var(--muted)">See passenger name, seat, and pickup stop — tap to accept</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:.8rem;background:#fef2f2;border-radius:12px;padding:.8rem 1rem">
+              <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--red),var(--orange));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0">🚫</div>
+              <div><div style="font-weight:700;font-size:.9rem;color:var(--text)">Mark vehicle FULL instantly</div><div style="font-size:.78rem;color:var(--muted)">Stops all bookings — FULL badge appears on passenger map</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:.8rem;background:#fef3c7;border-radius:12px;padding:.8rem 1rem">
+              <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--yellow),var(--orange));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0">💵</div>
+              <div><div style="font-weight:700;font-size:.9rem;color:var(--text)">Daily earnings dashboard</div><div style="font-size:.78rem;color:var(--muted)">Trips, passengers, and revenue tracked automatically</div></div>
+            </div>
+          </div>
+        </div>
+        <div style="text-align:center">
+          <div style="width:200px;margin:0 auto;background:#fff;border-radius:36px;border:2px solid rgba(249,115,22,.2);padding:1rem .9rem;box-shadow:0 20px 60px rgba(249,115,22,.15);animation:float 4.5s ease-in-out infinite">
+            <div style="background:#f8fafc;border-radius:26px;overflow:hidden;aspect-ratio:9/18">
+              <div style="padding:.6rem;height:100%;display:flex;flex-direction:column;gap:.35rem;background:linear-gradient(180deg,#fff7ed,#fef9c3)">
+                <div style="background:linear-gradient(135deg,var(--orange),var(--yellow));border-radius:10px;padding:.4rem .6rem;font-size:.5rem;font-weight:700;color:#fff">🟢 TRIP ACTIVE — KW Route 02</div>
+                <div style="background:rgba(255,255,255,.9);border-radius:10px;padding:.5rem">
+                  <div style="color:var(--muted);font-size:.45rem">Today's Earnings</div>
+                  <div style="font-size:1.1rem;font-weight:800;color:var(--orange)">₹1,240</div>
+                  <div style="font-size:.42rem;color:var(--muted)">18 passengers · 4 trips</div>
+                </div>
+                <div style="flex:1;background:linear-gradient(135deg,#e0f2fe,#dbeafe);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.5rem;color:var(--p3);font-weight:700">📡 GPS Broadcasting Live</div>
+                <div style="background:rgba(255,255,255,.9);border-radius:10px;padding:.4rem;display:flex;justify-content:space-between;align-items:center;font-size:.45rem">
+                  <span>🪑 4 / 12 seats</span>
+                  <span style="background:var(--orange);color:#fff;border-radius:6px;padding:.15rem .4rem;font-weight:700">MARK FULL</span>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:.2rem">
+                  <div style="background:linear-gradient(135deg,var(--g4),#059669);border-radius:8px;padding:.3rem;text-align:center;font-size:.45rem;font-weight:700;color:#fff">Accept</div>
+                  <div style="background:#f1f5f9;border-radius:8px;padding:.3rem;text-align:center;font-size:.45rem;font-weight:600;color:var(--muted)">Decline</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:1rem;font-size:.8rem;font-weight:600;color:var(--orange)">Driver App Screen</div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Admin -->
+      <div class="atab-panel" id="atab-2">
+        <div>
+          <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:800;color:var(--text);margin-bottom:1.2rem">What admin controls</h3>
+          <div style="display:flex;flex-direction:column;gap:.7rem">
+            <div style="display:flex;align-items:center;gap:.8rem;background:#eff6ff;border-radius:12px;padding:.8rem 1rem">
+              <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--p2),var(--p3));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0">🚌</div>
+              <div><div style="font-weight:700;font-size:.9rem;color:var(--text)">Add & manage vehicles</div><div style="font-size:.78rem;color:var(--muted)">Register buses, sumos, taxis with registration numbers</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:.8rem;background:#fdf4ff;border-radius:12px;padding:.8rem 1rem">
+              <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--p1),var(--pink));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0">👤</div>
+              <div><div style="font-weight:700;font-size:.9rem;color:var(--text)">Approve / reject drivers</div><div style="font-size:.78rem;color:var(--muted)">Review documents and activate driver accounts</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:.8rem;background:#f0fdf4;border-radius:12px;padding:.8rem 1rem">
+              <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--g4),var(--p3));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0">🛣️</div>
+              <div><div style="font-weight:700;font-size:.9rem;color:var(--text)">Configure routes & stops</div><div style="font-size:.78rem;color:var(--muted)">Add stops on map, link routes, set fares per route</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:.8rem;background:#fef3c7;border-radius:12px;padding:.8rem 1rem">
+              <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--orange),var(--yellow));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0">📊</div>
+              <div><div style="font-weight:700;font-size:.9rem;color:var(--text)">Revenue reports & analytics</div><div style="font-size:.78rem;color:var(--muted)">Daily, weekly, monthly revenue — per route and per driver</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:.8rem;background:#fef2f2;border-radius:12px;padding:.8rem 1rem">
+              <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--red),var(--pink));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0">💬</div>
+              <div><div style="font-weight:700;font-size:.9rem;color:var(--text)">Complaints management</div><div style="font-size:.78rem;color:var(--muted)">Review, assign, and resolve passenger complaints</div></div>
+            </div>
+          </div>
+        </div>
+        <div style="text-align:center">
+          <div style="width:280px;margin:0 auto;background:#fff;border-radius:20px;border:1.5px solid rgba(79,70,229,.2);padding:1.2rem;box-shadow:0 20px 60px rgba(79,70,229,.12)">
+            <div style="font-size:.7rem;font-weight:700;color:var(--p2);margin-bottom:.8rem;text-transform:uppercase;letter-spacing:.05em">📊 Admin Dashboard</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;margin-bottom:.8rem">
+              <div style="background:#eff6ff;border-radius:10px;padding:.6rem;text-align:center"><div style="font-weight:800;font-size:1.1rem;color:var(--p2)">24</div><div style="font-size:.6rem;color:var(--muted)">Vehicles</div></div>
+              <div style="background:#f0fdf4;border-radius:10px;padding:.6rem;text-align:center"><div style="font-weight:800;font-size:1.1rem;color:var(--g4)">18</div><div style="font-size:.6rem;color:var(--muted)">Active</div></div>
+              <div style="background:#fef3c7;border-radius:10px;padding:.6rem;text-align:center"><div style="font-weight:800;font-size:1.1rem;color:var(--orange)">₹48K</div><div style="font-size:.6rem;color:var(--muted)">Today</div></div>
+            </div>
+            <div style="background:#f8fafc;border-radius:12px;padding:.8rem;margin-bottom:.6rem">
+              <div style="font-size:.65rem;font-weight:700;color:var(--muted);margin-bottom:.5rem">Live Vehicles on Map</div>
+              <div style="height:60px;background:linear-gradient(135deg,#e0f2fe,#ede9fe);border-radius:8px;position:relative;overflow:hidden">
+                <div style="position:absolute;top:25%;left:15%;width:9px;height:9px;background:var(--p1);border-radius:50%;box-shadow:0 0 8px var(--p1);animation:mapPulse 1.5s ease infinite"></div>
+                <div style="position:absolute;top:55%;left:50%;width:9px;height:9px;background:var(--orange);border-radius:50%;box-shadow:0 0 8px var(--orange);animation:mapPulse 1.5s ease .5s infinite"></div>
+                <div style="position:absolute;top:30%;left:75%;width:9px;height:9px;background:var(--g4);border-radius:50%;box-shadow:0 0 8px var(--g4);animation:mapPulse 1.5s ease 1s infinite"></div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.4rem">
+              <div style="background:#fdf4ff;border-radius:8px;padding:.5rem;text-align:center;font-size:.62rem;font-weight:600;color:var(--p1)">✅ 32 Drivers</div>
+              <div style="background:#fef2f2;border-radius:8px;padding:.5rem;text-align:center;font-size:.62rem;font-weight:600;color:var(--red)">⚠️ 3 Complaints</div>
+            </div>
+          </div>
+          <div style="margin-top:1rem;font-size:.8rem;font-weight:600;color:var(--p2)">Admin Web Dashboard</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ── -->
+<section class="sec-gradient-1" id="how">
+  <div class="container center">
+    <div class="sec-tag tag-purple"><i class="fas fa-lightbulb"></i> Overview</div>
+    <h2 class="sec-title">How Trans App works</h2>
+    <p class="sec-sub">Three roles. One connected system. From driver starting a trip to passenger arriving at their stop.</p>
+  </div>
+  <div class="container" style="margin-top:3rem">
+    <div class="flow-steps" id="howsteps">
+      <div class="flow-step">
+        <div class="step-num" style="background:linear-gradient(135deg,var(--p1),var(--p2))">1</div>
+        <div style="font-size:2rem;margin-bottom:.5rem">🚌</div>
+        <h4>Driver Starts Trip</h4>
+        <p>Driver opens app, logs in with OTP, taps "Start Trip" — GPS begins broadcasting every 10 seconds.</p>
+      </div>
+      <div class="flow-step">
+        <div class="step-num" style="background:linear-gradient(135deg,var(--p3),var(--p4))">2</div>
+        <div style="font-size:2rem;margin-bottom:.5rem">🗺️</div>
+        <h4>Vehicle Appears on Map</h4>
+        <p>Passenger opens app — sees live bus/sumo moving on the map near their stop in real time.</p>
+      </div>
+      <div class="flow-step">
+        <div class="step-num" style="background:linear-gradient(135deg,var(--orange),var(--yellow))">3</div>
+        <div style="font-size:2rem;margin-bottom:.5rem">🎯</div>
+        <h4>Passenger Selects Route</h4>
+        <p>Picks source stop (Kupwara) and destination (Handwara). App shows fare ₹50, ETA, and seat count.</p>
+      </div>
+      <div class="flow-step">
+        <div class="step-num" style="background:linear-gradient(135deg,var(--pink),var(--p1))">4</div>
+        <div style="font-size:2rem;margin-bottom:.5rem">✅</div>
+        <h4>Booking Confirmed</h4>
+        <p>Passenger books a seat. Driver gets a notification. Both apps sync instantly via Firebase.</p>
+      </div>
+      <div class="flow-step">
+        <div class="step-num" style="background:linear-gradient(135deg,var(--g4),var(--p3))">5</div>
+        <div style="font-size:2rem;margin-bottom:.5rem">🔔</div>
+        <h4>Arrival Alert</h4>
+        <p>When vehicle is 2 mins from your stop — push notification fires. No more waiting blindly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PASSENGER BOOKING FLOW ── -->
+<section class="sec-white" id="booking">
+  <div class="blob-wrap">
+    <div class="blob" style="width:350px;height:350px;background:linear-gradient(135deg,#c4b5fd,#93c5fd);top:-50px;right:-80px;opacity:.2;animation-delay:-3s"></div>
+  </div>
+  <div class="container center">
+    <div class="sec-tag tag-purple"><i class="fas fa-ticket-alt"></i> Passenger Booking</div>
+    <h2 class="sec-title">Commuter Booking Flow</h2>
+    <p class="sec-sub">Step by step — exactly how a passenger from Kupwara books a seat to Handwara.</p>
+  </div>
+
+  <div class="container" style="margin-top:3rem">
+    <div class="booking-flow" id="bflow">
+      <div class="bf-step">
+        <div class="bf-card" style="border-color:rgba(124,58,237,.3)">
+          <div class="bf-num" style="background:var(--p1)">1</div>
+          <div class="bf-icon">📱</div>
+          <div class="bf-title">Open App</div>
+          <div class="bf-desc">Passenger opens Trans App. Phone OTP login — no password needed. First time takes 30 seconds.</div>
+        </div>
+      </div>
+      <div class="bf-step">
+        <div class="bf-card" style="border-color:rgba(14,165,233,.3)">
+          <div class="bf-num" style="background:var(--p3)">2</div>
+          <div class="bf-icon">🗺️</div>
+          <div class="bf-title">See Live Map</div>
+          <div class="bf-desc">Colored dots show every active bus, sumo and taxi near Kupwara — moving in real time.</div>
+        </div>
+      </div>
+      <div class="bf-step">
+        <div class="bf-card" style="border-color:rgba(249,115,22,.3)">
+          <div class="bf-num" style="background:var(--orange)">3</div>
+          <div class="bf-icon">📍</div>
+          <div class="bf-title">Pick Route</div>
+          <div class="bf-desc">Select FROM: Kupwara Chowk → TO: Handwara Bus Stand. App filters vehicles on that route.</div>
+        </div>
+      </div>
+      <div class="bf-step">
+        <div class="bf-card" style="border-color:rgba(236,72,153,.3)">
+          <div class="bf-num" style="background:var(--pink)">4</div>
+          <div class="bf-icon">💰</div>
+          <div class="bf-title">See Fare + ETA</div>
+          <div class="bf-desc">Fixed fare ₹50 displayed BEFORE booking. ETA: 8 minutes. Driver contact shown. 4 seats available.</div>
+        </div>
+      </div>
+      <div class="bf-step">
+        <div class="bf-card" style="border-color:rgba(52,211,153,.3)">
+          <div class="bf-num" style="background:var(--g4)">5</div>
+          <div class="bf-icon">🪑</div>
+          <div class="bf-title">Select Seat</div>
+          <div class="bf-desc">Visual seat map — green = available, red = taken. Tap your preferred seat number.</div>
+        </div>
+      </div>
+      <div class="bf-step">
+        <div class="bf-card" style="border-color:rgba(124,58,237,.3)">
+          <div class="bf-num" style="background:linear-gradient(135deg,var(--p1),var(--p3))">6</div>
+          <div class="bf-icon">✅</div>
+          <div class="bf-title">Confirmed!</div>
+          <div class="bf-desc">Booking confirmed. Driver notified. Push alert fires when vehicle is 2 min from your stop.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Passenger features -->
+  <div class="container" style="margin-top:4rem">
+    <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.5rem;font-weight:800;color:var(--text);margin-bottom:.5rem">Everything a passenger needs</h3>
+    <p style="color:var(--muted);margin-bottom:2rem">Every feature built around one goal: passengers always know where their ride is.</p>
+    <div class="feature-grid" id="pfeats">
+      <div class="feat-card">
+        <div class="fc-icon" style="background:rgba(124,58,237,.1);color:var(--p1)"><i class="fas fa-map-marked-alt"></i></div>
+        <h4>Live Vehicle Map</h4>
+        <p>Every vehicle shown as a moving dot on Google Maps. Color-coded by type — blue for bus, orange for sumo, yellow for taxi.</p>
+        <div class="how"><i class="fas fa-cogs"></i> Firebase Firestore streams GPS every 10s → Google Maps SDK updates pin</div>
+      </div>
+      <div class="feat-card">
+        <div class="fc-icon" style="background:rgba(14,165,233,.1);color:var(--p3)"><i class="fas fa-clock"></i></div>
+        <h4>Estimated Arrival Time</h4>
+        <p>Google Maps Distance Matrix API calculates ETA from vehicle's live GPS to your chosen stop — updates every 10 seconds.</p>
+        <div class="how"><i class="fas fa-cogs"></i> Vehicle GPS → Google Maps API → ETA displayed</div>
+      </div>
+      <div class="feat-card">
+        <div class="fc-icon" style="background:rgba(249,115,22,.1);color:var(--orange)"><i class="fas fa-rupee-sign"></i></div>
+        <h4>Fare Before Booking</h4>
+        <p>Fixed fare is shown BEFORE the passenger books — zero surprises. Admin sets fares per route in the panel.</p>
+        <div class="how"><i class="fas fa-cogs"></i> Firestore Route document → fare field shown in booking screen</div>
+      </div>
+      <div class="feat-card">
+        <div class="fc-icon" style="background:rgba(236,72,153,.1);color:var(--pink)"><i class="fas fa-chair"></i></div>
+        <h4>Seat Availability</h4>
+        <p>Driver app updates current seat count as passengers board. Passengers see real number before heading to the stop.</p>
+        <div class="how"><i class="fas fa-cogs"></i> Driver taps +/- in app → Firestore vehicle doc → passenger sees live count</div>
+      </div>
+      <div class="feat-card">
+        <div class="fc-icon" style="background:rgba(52,211,153,.1);color:var(--g4)"><i class="fas fa-phone-alt"></i></div>
+        <h4>Driver Contact</h4>
+        <p>Driver phone number is one tap away. Passenger can call directly if needed — no middleman.</p>
+        <div class="how"><i class="fas fa-cogs"></i> Driver profile stored in Firestore → displayed in vehicle info card</div>
+      </div>
+      <div class="feat-card">
+        <div class="fc-icon" style="background:rgba(251,191,36,.1);color:var(--yellow)"><i class="fas fa-history"></i></div>
+        <h4>Booking History</h4>
+        <p>Full list of all past trips — route, date, fare paid, vehicle, driver. Useful for expense tracking and complaints.</p>
+        <div class="how"><i class="fas fa-cogs"></i> Bookings collection in Firestore → filtered by userId → displayed in list</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── DRIVER REGISTRATION ── -->
+<section class="sec-gradient-3" id="driver">
+  <div class="blob-wrap">
+    <div class="blob" style="width:400px;height:400px;background:linear-gradient(135deg,#fcd34d,#fb923c);bottom:-100px;left:-80px;opacity:.2;animation-delay:-6s"></div>
+  </div>
+  <div class="container center">
+    <div class="sec-tag tag-orange"><i class="fas fa-id-badge"></i> Driver Onboarding</div>
+    <h2 class="sec-title">Driver Registration Flow</h2>
+    <p class="sec-sub">How a Kupwara bus driver signs up and starts sharing live location within minutes.</p>
+  </div>
+
+  <div class="container">
+    <div class="reg-timeline" id="regtl" style="max-width:720px;margin:3rem auto 0">
+      <div class="reg-step">
+        <div class="reg-icon" style="background:linear-gradient(135deg,var(--p1),var(--p2))">📱</div>
+        <div class="reg-body">
+          <h4>Step 1 — Download & Phone OTP</h4>
+          <p>Driver downloads Trans App (Driver version) from Play Store. Enters phone number → receives OTP → logs in. No passwords, no complicated forms.</p>
+          <div class="reg-detail">
+            <span class="reg-chip" style="border-color:rgba(124,58,237,.3);color:var(--p1);background:rgba(124,58,237,.08)">Firebase Auth</span>
+            <span class="reg-chip" style="border-color:rgba(14,165,233,.3);color:var(--p3);background:rgba(14,165,233,.08)">SMS OTP</span>
+            <span class="reg-chip" style="border-color:rgba(52,211,153,.3);color:#059669;background:rgba(52,211,153,.08)">30 seconds</span>
+          </div>
+        </div>
+      </div>
+      <div class="reg-step">
+        <div class="reg-icon" style="background:linear-gradient(135deg,var(--orange),var(--yellow))">📝</div>
+        <div class="reg-body">
+          <h4>Step 2 — Submit Documents</h4>
+          <p>Driver fills in: Full name, Vehicle registration number, Vehicle type (Bus/Sumo/Taxi/Mini Bus), License number, and uploads a photo of vehicle. Admin reviews and approves.</p>
+          <div class="reg-detail">
+            <span class="reg-chip" style="border-color:rgba(249,115,22,.3);color:var(--orange);background:rgba(249,115,22,.08)">Firebase Storage</span>
+            <span class="reg-chip" style="border-color:rgba(251,191,36,.3);color:#92400e;background:rgba(251,191,36,.08)">Admin Approval</span>
+          </div>
+        </div>
+      </div>
+      <div class="reg-step">
+        <div class="reg-icon" style="background:linear-gradient(135deg,var(--pink),var(--p1))">✅</div>
+        <div class="reg-body">
+          <h4>Step 3 — Admin Approves</h4>
+          <p>Admin panel shows all pending drivers. Admin clicks Approve — driver is activated. Driver receives a push notification: "You are approved! Start your first trip."</p>
+          <div class="reg-detail">
+            <span class="reg-chip" style="border-color:rgba(236,72,153,.3);color:var(--pink);background:rgba(236,72,153,.08)">FCM Notification</span>
+            <span class="reg-chip" style="border-color:rgba(52,211,153,.3);color:#059669;background:rgba(52,211,153,.08)">Instant Activation</span>
+          </div>
+        </div>
+      </div>
+      <div class="reg-step">
+        <div class="reg-icon" style="background:linear-gradient(135deg,var(--g4),var(--p3))">🚌</div>
+        <div class="reg-body">
+          <h4>Step 4 — Driver Starts First Trip</h4>
+          <p>Driver opens app → taps "Start Trip" → selects route (e.g. Kupwara → Handwara) → app begins broadcasting GPS every 10–20 seconds automatically. Passengers can now see this vehicle live.</p>
+          <div class="reg-detail">
+            <span class="reg-chip" style="border-color:rgba(6,182,212,.3);color:var(--p4);background:rgba(6,182,212,.08)">GPS Geolocator</span>
+            <span class="reg-chip" style="border-color:rgba(52,211,153,.3);color:#059669;background:rgba(52,211,153,.08)">Live on Passenger Map</span>
+          </div>
+        </div>
+      </div>
+      <div class="reg-step">
+        <div class="reg-icon" style="background:linear-gradient(135deg,var(--p2),var(--pink))">💰</div>
+        <div class="reg-body">
+          <h4>Step 5 — Earn & Track Daily</h4>
+          <p>After each trip, driver marks trip complete. App records: passengers carried, total fare collected, route covered. Daily earnings dashboard shows full breakdown automatically.</p>
+          <div class="reg-detail">
+            <span class="reg-chip" style="border-color:rgba(124,58,237,.3);color:var(--p1);background:rgba(124,58,237,.08)">Earnings Analytics</span>
+            <span class="reg-chip" style="border-color:rgba(14,165,233,.3);color:var(--p3);background:rgba(14,165,233,.08)">Firestore Records</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Driver App Features -->
+  <div class="container" style="margin-top:4rem">
+    <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.5rem;font-weight:800;color:var(--text);margin-bottom:2rem;text-align:center">Driver App — Full Features</h3>
+    <div class="feature-grid" id="dfeats">
+      <div class="feat-card">
+        <div class="fc-icon" style="background:rgba(249,115,22,.1);color:var(--orange)"><i class="fas fa-satellite"></i></div>
+        <h4>Auto GPS Broadcast</h4>
+        <p>Once trip is started, GPS runs in background — no driver action needed. Location sent every 10–20 seconds even when screen is off.</p>
+        <div class="how"><i class="fas fa-cogs"></i> Flutter background service → Geolocator plugin → writes to Firestore</div>
+      </div>
+      <div class="feat-card">
+        <div class="fc-icon" style="background:rgba(52,211,153,.1);color:var(--g4)"><i class="fas fa-check-circle"></i></div>
+        <h4>Accept Bookings</h4>
+        <p>When a passenger books, driver sees name, seat number and pickup stop. Tap to Accept or Decline. Declined seats open up for others.</p>
+        <div class="how"><i class="fas fa-cogs"></i> Firestore booking doc → FCM push to driver → Accept/Decline writes back</div>
+      </div>
+      <div class="feat-card">
+        <div class="fc-icon" style="background:rgba(239,68,68,.1);color:var(--red)"><i class="fas fa-ban"></i></div>
+        <h4>Mark Vehicle Full</h4>
+        <p>One-tap "FULL" button — instantly stops new bookings on this vehicle. Passengers see "FULL" badge on map. Clears when driver removes it.</p>
+        <div class="how"><i class="fas fa-cogs"></i> Driver taps Full → Firestore vehicle.isFull = true → passenger map shows FULL badge</div>
+      </div>
+      <div class="feat-card">
+        <div class="fc-icon" style="background:rgba(251,191,36,.1);color:var(--yellow)"><i class="fas fa-chart-bar"></i></div>
+        <h4>Daily Earnings Dashboard</h4>
+        <p>Today's earnings, trips completed, passengers carried, and per-route breakdown. All calculated automatically from completed bookings.</p>
+        <div class="how"><i class="fas fa-cogs"></i> Firestore bookings → aggregated daily → shown in driver earnings screen</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── GPS TRACKING ── -->
+<section class="sec-gradient-4" id="gps">
+  <div class="blob-wrap">
+    <div class="blob" style="width:350px;height:350px;background:linear-gradient(135deg,#6ee7b7,#67e8f9);top:-50px;right:0;opacity:.25;animation-delay:-9s"></div>
+  </div>
+  <div class="container center">
+    <div class="sec-tag tag-blue"><i class="fas fa-satellite"></i> Live Tracking</div>
+    <h2 class="sec-title">Real-Time GPS — How It Actually Works</h2>
+    <p class="sec-sub">From the driver's phone to every passenger's screen in under 2 seconds.</p>
+  </div>
+
+  <div class="container" style="margin-top:3rem">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start">
+      <div>
+        <div class="gps-demo">
+          <div style="font-size:.8rem;font-weight:700;color:var(--muted);margin-bottom.5rem;margin-bottom:.75rem;text-transform:uppercase;letter-spacing:.05em">🗺️ Live Vehicle Tracker — Kupwara Region</div>
+          <div class="map-canvas">
+            <!-- Road grid -->
+            <div class="road-h" style="top:30%;left:0;right:0"></div>
+            <div class="road-h" style="top:60%;left:0;right:0"></div>
+            <div class="road-v" style="left:35%;top:0;bottom:0"></div>
+            <div class="road-v" style="left:70%;top:0;bottom:0"></div>
+            <!-- Stops -->
+            <div class="map-stop" style="top:28%;left:33%;background:#7c3aed;color:#7c3aed"></div>
+            <div class="map-stop" style="top:58%;left:68%;background:#f97316;color:#f97316"></div>
+            <div class="map-stop" style="top:28%;left:68%;background:#10b981;color:#10b981"></div>
+            <div class="map-stop" style="top:58%;left:33%;background:#ec4899;color:#ec4899"></div>
+            <!-- Stop labels -->
+            <div style="position:absolute;top:20%;left:25%;font-size:.55rem;font-weight:700;color:#3730a3;background:rgba(255,255,255,.85);padding:.1rem .3rem;border-radius:4px">Kupwara</div>
+            <div style="position:absolute;top:63%;left:63%;font-size:.55rem;font-weight:700;color:#9a3412;background:rgba(255,255,255,.85);padding:.1rem .3rem;border-radius:4px">Handwara</div>
+            <div style="position:absolute;top:20%;left:63%;font-size:.55rem;font-weight:700;color:#065f46;background:rgba(255,255,255,.85);padding:.1rem .3rem;border-radius:4px">Kralpora</div>
+            <div style="position:absolute;top:63%;left:25%;font-size:.55rem;font-weight:700;color:#9d174d;background:rgba(255,255,255,.85);padding:.1rem .3rem;border-radius:4px">Lolab</div>
+            <!-- Moving vehicles -->
+            <div class="map-vehicle bus1" style="background:linear-gradient(135deg,var(--p1),var(--p2))">🚌<div class="vehicle-ring" style="color:rgba(124,58,237,.4)"></div></div>
+            <div class="map-vehicle bus2" style="background:linear-gradient(135deg,var(--orange),var(--yellow));font-size:.9rem">🚕<div class="vehicle-ring" style="color:rgba(249,115,22,.4)"></div></div>
+            <div class="map-vehicle bus3" style="background:linear-gradient(135deg,var(--g4),var(--p3));font-size:.85rem;width:28px;height:28px">🚐<div class="vehicle-ring" style="color:rgba(52,211,153,.4)"></div></div>
+          </div>
+          <div class="gps-stream">
+            <div class="gs-line" style="background:rgba(124,58,237,.08);animation-delay:0s"><span style="color:var(--p1)">🚌 KW-04</span> → lat:34.5194, lng:74.1742 · <span style="color:var(--g4)">42km/h</span> · <span style="color:var(--muted)">now</span></div>
+            <div class="gs-line" style="background:rgba(249,115,22,.08);animation-delay:.7s"><span style="color:var(--orange)">🚕 KW-09</span> → lat:34.5212, lng:74.1680 · <span style="color:var(--g4)">38km/h</span> · <span style="color:var(--muted)">5s ago</span></div>
+            <div class="gs-line" style="background:rgba(52,211,153,.08);animation-delay:1.4s"><span style="color:var(--g4)">🚐 KW-02</span> → lat:34.5178, lng:74.1810 · <span style="color:var(--red)">0km/h (stopped)</span> · <span style="color:var(--muted)">8s ago</span></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:800;color:var(--text);margin-bottom:1.5rem">The technical journey</h3>
+        <div style="display:flex;flex-direction:column;gap:1rem" id="gpssteps">
+          <div class="reg-step vis" style="opacity:1;transform:none">
+            <div class="reg-icon" style="background:linear-gradient(135deg,var(--orange),var(--yellow));width:42px;height:42px;font-size:1rem;flex-shrink:0">📱</div>
+            <div class="reg-body">
+              <h4 style="font-size:.9rem">Driver Phone → GPS Chip</h4>
+              <p style="font-size:.8rem">Flutter Geolocator plugin reads lat/lng from device GPS every 10–20 seconds. Works even with screen off.</p>
+            </div>
+          </div>
+          <div class="reg-step vis" style="opacity:1;transform:none">
+            <div class="reg-icon" style="background:linear-gradient(135deg,var(--p1),var(--p2));width:42px;height:42px;font-size:1rem;flex-shrink:0">☁️</div>
+            <div class="reg-body">
+              <h4 style="font-size:.9rem">Uploads to Firestore</h4>
+              <p style="font-size:.8rem">Coordinates written to <code style="background:#f1f5f9;padding:.1rem .3rem;border-radius:4px;font-size:.75rem">vehicles/{id}</code> doc with lat, lng, speed, timestamp.</p>
+            </div>
+          </div>
+          <div class="reg-step vis" style="opacity:1;transform:none">
+            <div class="reg-icon" style="background:linear-gradient(135deg,var(--g4),var(--p3));width:42px;height:42px;font-size:1rem;flex-shrink:0">⚡</div>
+            <div class="reg-body">
+              <h4 style="font-size:.9rem">Firestore Streams to All Passengers</h4>
+              <p style="font-size:.8rem">Firestore real-time listeners on passenger app receive every update instantly — no polling needed.</p>
+            </div>
+          </div>
+          <div class="reg-step vis" style="opacity:1;transform:none">
+            <div class="reg-icon" style="background:linear-gradient(135deg,var(--pink),var(--p1));width:42px;height:42px;font-size:1rem;flex-shrink:0">📍</div>
+            <div class="reg-body">
+              <h4 style="font-size:.9rem">Map Pin Moves Smoothly</h4>
+              <p style="font-size:.8rem">Google Maps SDK animates marker to new coordinates with smooth transition. ETA recalculated with each update.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ROUTES & FARES ── -->
+<section class="sec-gradient-2" id="fares">
+  <div class="container center">
+    <div class="sec-tag tag-green"><i class="fas fa-rupee-sign"></i> Routes & Fares</div>
+    <h2 class="sec-title">Fixed Fare System — Zero Surprises</h2>
+    <p class="sec-sub">Admin sets fares once. Every passenger sees the exact fare before booking. No bargaining, no disputes.</p>
+  </div>
+
+  <div class="container">
+    <div class="fare-visual">
+      <div class="fare-card">
+        <h4 style="font-weight:700;color:var(--text);margin-bottom:1.5rem;font-size:1.1rem">📍 Kupwara Routes & Fixed Fares</h4>
+        <div class="fare-route">
+          <div class="fr-info"><h5>Kupwara ↔ Handwara</h5><span>~30 km · Bus/Sumo · 45 min</span></div>
+          <div><div class="fr-price">₹50</div><div class="fr-badge">Fixed</div></div>
+        </div>
+        <div class="fare-route">
+          <div class="fr-info"><h5>Kupwara ↔ Srinagar</h5><span>~100 km · Bus/Taxi · 3.5 hrs</span></div>
+          <div><div class="fr-price">₹150</div><div class="fr-badge">Fixed</div></div>
+        </div>
+        <div class="fare-route">
+          <div class="fr-info"><h5>Kupwara ↔ Kralpora</h5><span>~18 km · Mini Bus · 25 min</span></div>
+          <div><div class="fr-price">₹30</div><div class="fr-badge">Fixed</div></div>
+        </div>
+        <div class="fare-route">
+          <div class="fr-info"><h5>Kupwara ↔ Lolab</h5><span>~38 km · Sumo/Taxi · 1 hr</span></div>
+          <div><div class="fr-price">₹60</div><div class="fr-badge">Fixed</div></div>
+        </div>
+        <div class="fare-route">
+          <div class="fr-info"><h5>Kupwara ↔ Trehgam</h5><span>~22 km · Sumo · 35 min</span></div>
+          <div><div class="fr-price">₹40</div><div class="fr-badge">Fixed</div></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="fare-card" style="margin-bottom:1.5rem">
+          <h4 style="font-weight:700;color:var(--text);margin-bottom:1rem">⚙️ How Fares Are Set</h4>
+          <div class="fb-steps">
+            <div class="fb-step"><div class="fb-dot" style="background:var(--p1)">1</div><p>Admin logs into Admin Panel on web browser</p></div>
+            <div class="fb-step"><div class="fb-dot" style="background:var(--p3)">2</div><p>Goes to Routes → selects "Kupwara → Handwara"</p></div>
+            <div class="fb-step"><div class="fb-dot" style="background:var(--orange)">3</div><p>Sets Fixed Fare = ₹50 and saves</p></div>
+            <div class="fb-step"><div class="fb-dot" style="background:var(--g4)">4</div><p>Firestore route document updates instantly</p></div>
+            <div class="fb-step"><div class="fb-dot" style="background:var(--pink)">5</div><p>All passenger apps show new fare automatically — no app update needed</p></div>
+          </div>
+        </div>
+        <div class="fare-card">
+          <h4 style="font-weight:700;color:var(--text);margin-bottom:1rem">🔮 Future Fare Options</h4>
+          <div style="display:flex;flex-wrap:wrap;gap:.5rem">
+            <span style="padding:.35rem .8rem;border-radius:100px;font-size:.78rem;font-weight:600;background:rgba(124,58,237,.1);color:var(--p1);border:1px solid rgba(124,58,237,.2)">✅ Fixed Fare (Phase 1)</span>
+            <span style="padding:.35rem .8rem;border-radius:100px;font-size:.78rem;font-weight:600;background:rgba(14,165,233,.1);color:var(--p3);border:1px solid rgba(14,165,233,.2)">📏 Distance Fare (Phase 3)</span>
+            <span style="padding:.35rem .8rem;border-radius:100px;font-size:.78rem;font-weight:600;background:rgba(52,211,153,.1);color:#059669;border:1px solid rgba(52,211,153,.2)">🗺️ Zone Fare (Phase 3)</span>
+            <span style="padding:.35rem .8rem;border-radius:100px;font-size:.78rem;font-weight:600;background:rgba(251,191,36,.1);color:#92400e;border:1px solid rgba(251,191,36,.2)">🎓 Student Discount (Phase 3)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ADMIN PANEL ── -->
+<section class="sec-white" id="admin">
+  <div class="blob-wrap">
+    <div class="blob" style="width:350px;height:350px;background:linear-gradient(135deg,#c4b5fd,#6ee7b7);top:0;right:-50px;opacity:.15;animation-delay:-7s"></div>
+  </div>
+  <div class="container center">
+    <div class="sec-tag tag-purple"><i class="fas fa-tachometer-alt"></i> Admin Panel</div>
+    <h2 class="sec-title">Admin Controls Everything</h2>
+    <p class="sec-sub">Web-based admin dashboard — manage vehicles, routes, drivers, fares and complaints from one screen.</p>
+  </div>
+
+  <div class="container">
+    <div class="admin-grid" id="admincards">
+      <div class="admin-card">
+        <div class="ac-top"><div class="ac-icon" style="background:rgba(124,58,237,.1)">🚌</div><span class="ac-badge" style="background:rgba(52,211,153,.1);color:#059669">+3 today</span></div>
+        <div class="ac-num counter" data-t="24">0</div>
+        <div class="ac-label">Total Vehicles Registered</div>
+        <div class="ac-bar"><div class="ac-fill" style="--w:80%;background:linear-gradient(135deg,var(--p1),var(--p3))"></div></div>
+      </div>
+      <div class="admin-card">
+        <div class="ac-top"><div class="ac-icon" style="background:rgba(52,211,153,.1)">✅</div><span class="ac-badge" style="background:rgba(52,211,153,.1);color:#059669">Live</span></div>
+        <div class="ac-num counter" data-t="18">0</div>
+        <div class="ac-label">Vehicles Active Right Now</div>
+        <div class="ac-bar"><div class="ac-fill" style="--w:75%;background:linear-gradient(135deg,var(--g4),var(--p3))"></div></div>
+      </div>
+      <div class="admin-card">
+        <div class="ac-top"><div class="ac-icon" style="background:rgba(249,115,22,.1)">🛣️</div><span class="ac-badge" style="background:rgba(14,165,233,.1);color:var(--p3)">Expanding</span></div>
+        <div class="ac-num counter" data-t="5">0</div>
+        <div class="ac-label">Routes Configured</div>
+        <div class="ac-bar"><div class="ac-fill" style="--w:50%;background:linear-gradient(135deg,var(--orange),var(--yellow))"></div></div>
+      </div>
+      <div class="admin-card">
+        <div class="ac-top"><div class="ac-icon" style="background:rgba(236,72,153,.1)">💰</div><span class="ac-badge" style="background:rgba(251,191,36,.1);color:#92400e">↑ 12%</span></div>
+        <div class="ac-num">₹<span class="counter" data-t="48">0</span>K</div>
+        <div class="ac-label">Today's Revenue</div>
+        <div class="ac-bar"><div class="ac-fill" style="--w:65%;background:linear-gradient(135deg,var(--pink),var(--p1))"></div></div>
+      </div>
+      <div class="admin-card">
+        <div class="ac-top"><div class="ac-icon" style="background:rgba(239,68,68,.1)">⚠️</div><span class="ac-badge" style="background:rgba(239,68,68,.1);color:var(--red)">Pending</span></div>
+        <div class="ac-num counter" data-t="3">0</div>
+        <div class="ac-label">Open Complaints</div>
+        <div class="ac-bar"><div class="ac-fill" style="--w:25%;background:linear-gradient(135deg,var(--red),var(--orange))"></div></div>
+      </div>
+      <div class="admin-card">
+        <div class="ac-top"><div class="ac-icon" style="background:rgba(14,165,233,.1)">👤</div><span class="ac-badge" style="background:rgba(124,58,237,.1);color:var(--p1)">All approved</span></div>
+        <div class="ac-num counter" data-t="32">0</div>
+        <div class="ac-label">Registered Drivers</div>
+        <div class="ac-bar"><div class="ac-fill" style="--w:90%;background:linear-gradient(135deg,var(--p3),var(--g4))"></div></div>
+      </div>
+    </div>
+
+    <!-- Admin actions -->
+    <div style="margin-top:3rem">
+      <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:800;color:var(--text);margin-bottom:2rem;text-align:center">What Admin Can Do</h3>
+      <div class="feature-grid" id="afeats">
+        <div class="feat-card">
+          <div class="fc-icon" style="background:rgba(124,58,237,.1);color:var(--p1)"><i class="fas fa-plus-circle"></i></div>
+          <h4>Add Routes & Stops</h4>
+          <p>Admin adds a new route by placing stop pins on map — e.g. Kupwara Chowk → Town Hall → Handwara Gate. Each stop has GPS coordinates saved automatically.</p>
+          <div class="how"><i class="fas fa-cogs"></i> Admin clicks map → lat/lng saved to Stops collection → Route doc links stops array</div>
+        </div>
+        <div class="feat-card">
+          <div class="fc-icon" style="background:rgba(52,211,153,.1);color:var(--g4)"><i class="fas fa-user-check"></i></div>
+          <h4>Approve/Reject Drivers</h4>
+          <p>All pending driver applications shown in a list. Admin views documents, verifies license, clicks Approve. Driver is notified instantly via push notification.</p>
+          <div class="how"><i class="fas fa-cogs"></i> Driver.status = "approved" in Firestore → FCM push fires → Driver app unlocks</div>
+        </div>
+        <div class="feat-card">
+          <div class="fc-icon" style="background:rgba(249,115,22,.1);color:var(--orange)"><i class="fas fa-chart-line"></i></div>
+          <h4>Revenue Reports</h4>
+          <p>Daily, weekly, monthly revenue charts. Per-route revenue breakdown. Per-driver earnings. Exportable to CSV for accounting.</p>
+          <div class="how"><i class="fas fa-cogs"></i> Bookings Firestore → aggregated by date → Chart.js dashboard display</div>
+        </div>
+        <div class="feat-card">
+          <div class="fc-icon" style="background:rgba(239,68,68,.1);color:var(--red)"><i class="fas fa-exclamation-triangle"></i></div>
+          <h4>Complaints Management</h4>
+          <p>Passengers submit complaints via app (overcharging, rude driver, vehicle condition). Admin sees all, assigns status: Open → Reviewing → Resolved.</p>
+          <div class="how"><i class="fas fa-cogs"></i> Complaint doc in Firestore → Admin panel lists them → status field updated</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── DATABASE ── -->
+<section class="sec-gradient-1" id="db">
+  <div class="container center">
+    <div class="sec-tag tag-purple"><i class="fas fa-database"></i> Database Design</div>
+    <h2 class="sec-title">Data Schema — Firestore</h2>
+    <p class="sec-sub">Six core collections. All real-time. All synced across every app instantly.</p>
+  </div>
+
+  <div class="container">
+    <div class="db-flow" style="gap:1.5rem;flex-wrap:wrap;justify-content:center">
+      <div class="db-table">
+        <div class="dbt-head" style="background:linear-gradient(135deg,var(--p1),var(--p2))">🚌 Vehicle</div>
+        <div class="dbt-field"><span class="dbt-key">vehicleId</span><span class="dbt-type" style="background:rgba(124,58,237,.1);color:var(--p1)">String</span></div>
+        <div class="dbt-field"><span class="dbt-key">regNumber</span><span class="dbt-type" style="background:rgba(124,58,237,.1);color:var(--p1)">String</span></div>
+        <div class="dbt-field"><span class="dbt-key">type</span><span class="dbt-type" style="background:rgba(249,115,22,.1);color:var(--orange)">Enum</span></div>
+        <div class="dbt-field"><span class="dbt-key">capacity</span><span class="dbt-type" style="background:rgba(14,165,233,.1);color:var(--p3)">Number</span></div>
+        <div class="dbt-field"><span class="dbt-key">currentSeats</span><span class="dbt-type" style="background:rgba(14,165,233,.1);color:var(--p3)">Number</span></div>
+        <div class="dbt-field"><span class="dbt-key">isFull</span><span class="dbt-type" style="background:rgba(239,68,68,.1);color:var(--red)">Bool</span></div>
+        <div class="dbt-field"><span class="dbt-key">driverId</span><span class="dbt-type" style="background:rgba(52,211,153,.1);color:#059669">Ref</span></div>
+        <div class="dbt-field"><span class="dbt-key">lat / lng</span><span class="dbt-type" style="background:rgba(14,165,233,.1);color:var(--p3)">Float</span></div>
+        <div class="dbt-field"><span class="dbt-key">speed</span><span class="dbt-type" style="background:rgba(14,165,233,.1);color:var(--p3)">Float</span></div>
+        <div class="dbt-field"><span class="dbt-key">isActive</span><span class="dbt-type" style="background:rgba(239,68,68,.1);color:var(--red)">Bool</span></div>
+      </div>
+      <div class="db-table">
+        <div class="dbt-head" style="background:linear-gradient(135deg,var(--p3),var(--p4))">🛣️ Route</div>
+        <div class="dbt-field"><span class="dbt-key">routeId</span><span class="dbt-type" style="background:rgba(14,165,233,.1);color:var(--p3)">String</span></div>
+        <div class="dbt-field"><span class="dbt-key">name</span><span class="dbt-type" style="background:rgba(14,165,233,.1);color:var(--p3)">String</span></div>
+        <div class="dbt-field"><span class="dbt-key">startStopId</span><span class="dbt-type" style="background:rgba(52,211,153,.1);color:#059669">Ref</span></div>
+        <div class="dbt-field"><span class="dbt-key">endStopId</span><span class="dbt-type" style="background:rgba(52,211,153,.1);color:#059669">Ref</span></div>
+        <div class="dbt-field"><span class="dbt-key">stops[]</span><span class="dbt-type" style="background:rgba(249,115,22,.1);color:var(--orange)">Array</span></div>
+        <div class="dbt-field"><span class="dbt-key">fixedFare</span><span class="dbt-type" style="background:rgba(14,165,233,.1);color:var(--p3)">Number</span></div>
+        <div class="dbt-field"><span class="dbt-key">distanceKm</span><span class="dbt-type" style="background:rgba(14,165,233,.1);color:var(--p3)">Float</span></div>
+        <div class="dbt-field"><span class="dbt-key">estMinutes</span><span class="dbt-type" style="background:rgba(14,165,233,.1);color:var(--p3)">Number</span></div>
+      </div>
+      <div class="db-table">
+        <div class="dbt-head" style="background:linear-gradient(135deg,var(--g4),#059669)">📍 Stop</div>
+        <div class="dbt-field"><span class="dbt-key">stopId</span><span class="dbt-type" style="background:rgba(52,211,153,.1);color:#059669">String</span></div>
+        <div class="dbt-field"><span class="dbt-key">name</span><span class="dbt-type" style="background:rgba(52,211,153,.1);color:#059669">String</span></div>
+        <div class="dbt-field"><span class="dbt-key">latitude</span><span class="dbt-type" style="background:rgba(14,165,233,.1);color:var(--p3)">Float</span></div>
+        <div class="dbt-field"><span class="dbt-key">longitude</span><span class="dbt-type" style="background:rgba(14,165,233,.1);color:var(--p3)">Float</span></div>
+        <div class="dbt-field"><span class="dbt-key">routeIds[]</span><span class="dbt-type" style="background:rgba(249,115,22,.1);color:var(--orange)">Array</span></div>
+        <div class="dbt-field"><span class="dbt-key">zone</span><span class="dbt-type" style="background:rgba(52,211,153,.1);color:#059669">String</span></div>
+      </div>
+      <div class="db-table">
+        <div class="dbt-head" style="background:linear-gradient(135deg,var(--orange),var(--yellow))">🎟️ Booking</div>
+        <div class="dbt-field"><span class="dbt-key">bookingId</span><span class="dbt-type" style="background:rgba(249,115,22,.1);color:var(--orange)">String</span></div>
+        <div class="dbt-field"><span class="dbt-key">userId</span><span class="dbt-type" style="background:rgba(52,211,153,.1);color:#059669">Ref</span></div>
+        <div class="dbt-field"><span class="dbt-key">vehicleId</span><span class="dbt-type" style="background:rgba(52,211,153,.1);color:#059669">Ref</span></div>
+        <div class="dbt-field"><span class="dbt-key">routeId</span><span class="dbt-type" style="background:rgba(52,211,153,.1);color:#059669">Ref</span></div>
+        <div class="dbt-field"><span class="dbt-key">seatNumber</span><span class="dbt-type" style="background:rgba(14,165,233,.1);color:var(--p3)">Number</span></div>
+        <div class="dbt-field"><span class="dbt-key">fare</span><span class="dbt-type" style="background:rgba(14,165,233,.1);color:var(--p3)">Number</span></div>
+        <div class="dbt-field"><span class="dbt-key">status</span><span class="dbt-type" style="background:rgba(249,115,22,.1);color:var(--orange)">Enum</span></div>
+        <div class="dbt-field"><span class="dbt-key">timestamp</span><span class="dbt-type" style="background:rgba(124,58,237,.1);color:var(--p1)">Timestamp</span></div>
+      </div>
+      <div class="db-table">
+        <div class="dbt-head" style="background:linear-gradient(135deg,var(--pink),var(--p1))">👤 User/Driver</div>
+        <div class="dbt-field"><span class="dbt-key">uid</span><span class="dbt-type" style="background:rgba(236,72,153,.1);color:var(--pink)">String</span></div>
+        <div class="dbt-field"><span class="dbt-key">phone</span><span class="dbt-type" style="background:rgba(236,72,153,.1);color:var(--pink)">String</span></div>
+        <div class="dbt-field"><span class="dbt-key">name</span><span class="dbt-type" style="background:rgba(236,72,153,.1);color:var(--pink)">String</span></div>
+        <div class="dbt-field"><span class="dbt-key">role</span><span class="dbt-type" style="background:rgba(249,115,22,.1);color:var(--orange)">Enum</span></div>
+        <div class="dbt-field"><span class="dbt-key">licenseNo</span><span class="dbt-type" style="background:rgba(236,72,153,.1);color:var(--pink)">String</span></div>
+        <div class="dbt-field"><span class="dbt-key">status</span><span class="dbt-type" style="background:rgba(249,115,22,.1);color:var(--orange)">Enum</span></div>
+        <div class="dbt-field"><span class="dbt-key">vehicleId</span><span class="dbt-type" style="background:rgba(52,211,153,.1);color:#059669">Ref</span></div>
+        <div class="dbt-field"><span class="dbt-key">photoUrl</span><span class="dbt-type" style="background:rgba(236,72,153,.1);color:var(--pink)">URL</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TECH STACK ── -->
+<section class="sec-white" id="tech">
+  <div class="container center">
+    <div class="sec-tag tag-blue"><i class="fas fa-layer-group"></i> Technology</div>
+    <h2 class="sec-title">The Tech Behind Trans App</h2>
+    <p class="sec-sub">Each technology chosen specifically for Kupwara's needs — offline resilience, low data usage, fast sync.</p>
+  </div>
+  <div class="container">
+    <div class="tech-pills" id="techpills">
+      <div class="tech-pill">
+        <div class="tp-icon" style="background:rgba(2,108,223,.1)">📱</div>
+        <div><div class="tp-name">Flutter</div><div class="tp-desc">One codebase → Android + iOS apps</div><div class="tp-why" style="color:var(--p1)"><i class="fas fa-check"></i> Faster development, consistent UI</div></div>
+      </div>
+      <div class="tech-pill">
+        <div class="tp-icon" style="background:rgba(255,160,0,.1)">🔥</div>
+        <div><div class="tp-name">Firebase Auth</div><div class="tp-desc">Phone OTP login — no passwords</div><div class="tp-why" style="color:var(--orange)"><i class="fas fa-check"></i> Works for drivers with basic phones</div></div>
+      </div>
+      <div class="tech-pill">
+        <div class="tp-icon" style="background:rgba(59,130,246,.1)">🗄️</div>
+        <div><div class="tp-name">Firestore</div><div class="tp-desc">Real-time NoSQL database</div><div class="tp-why" style="color:var(--p3)"><i class="fas fa-check"></i> GPS updates stream instantly to all users</div></div>
+      </div>
+      <div class="tech-pill">
+        <div class="tp-icon" style="background:rgba(52,168,83,.1)">🗺️</div>
+        <div><div class="tp-name">Google Maps SDK</div><div class="tp-desc">Vehicle markers, routes, ETA</div><div class="tp-why" style="color:var(--g4)"><i class="fas fa-check"></i> Most accurate maps for Kashmir roads</div></div>
+      </div>
+      <div class="tech-pill">
+        <div class="tp-icon" style="background:rgba(124,58,237,.1)">🔔</div>
+        <div><div class="tp-name">FCM Notifications</div><div class="tp-desc">Push alerts for bookings & arrivals</div><div class="tp-why" style="color:var(--p1)"><i class="fas fa-check"></i> Works even when app is closed</div></div>
+      </div>
+      <div class="tech-pill">
+        <div class="tp-icon" style="background:rgba(34,211,238,.1)">⚡</div>
+        <div><div class="tp-name">Flutter Geolocator</div><div class="tp-desc">Background GPS tracking plugin</div><div class="tp-why" style="color:var(--p4)"><i class="fas fa-check"></i> Broadcasts GPS even with screen off</div></div>
+      </div>
+      <div class="tech-pill">
+        <div class="tp-icon" style="background:rgba(249,115,22,.1)">☁️</div>
+        <div><div class="tp-name">Firebase Storage</div><div class="tp-desc">Driver document & photo uploads</div><div class="tp-why" style="color:var(--orange)"><i class="fas fa-check"></i> Secure, reliable file hosting</div></div>
+      </div>
+      <div class="tech-pill">
+        <div class="tp-icon" style="background:rgba(236,72,153,.1)">📊</div>
+        <div><div class="tp-name">React Admin Panel</div><div class="tp-desc">Web dashboard for admins</div><div class="tp-why" style="color:var(--pink)"><i class="fas fa-check"></i> Accessible from any browser or laptop</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FUTURE FEATURES ── -->
+<section class="sec-gradient-3" id="future">
+  <div class="blob-wrap">
+    <div class="blob" style="width:400px;height:400px;background:linear-gradient(135deg,#fda4af,#c4b5fd);bottom:-100px;right:-50px;opacity:.2;animation-delay:-4s"></div>
+  </div>
+  <div class="container center">
+    <div class="sec-tag tag-pink"><i class="fas fa-stars"></i> What Comes Next</div>
+    <h2 class="sec-title">Phase 2 & 3 — The Full Vision</h2>
+    <p class="sec-sub">After real-time tracking is live, we layer in payments, passes, AI predictions and more.</p>
+  </div>
+
+  <div class="container">
+    <div class="future-sections" id="futuresec">
+
+      <div class="future-block" style="animation-delay:0s">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(124,58,237,.05),rgba(14,165,233,.05));z-index:0"></div>
+        <div class="fb-header">
+          <div class="fb-icon" style="background:linear-gradient(135deg,var(--p1),var(--p3));color:#fff">💳</div>
+          <div><h4>Online Payments</h4><span>Phase 2 · UPI + Cash</span></div>
+        </div>
+        <div class="fb-steps">
+          <div class="fb-step"><div class="fb-dot" style="background:var(--p1)">1</div><p>Passenger taps "Pay Now" on booking screen</p></div>
+          <div class="fb-step"><div class="fb-dot" style="background:var(--p3)">2</div><p>UPI deeplink opens: Google Pay, PhonePe, Paytm</p></div>
+          <div class="fb-step"><div class="fb-dot" style="background:var(--g4)">3</div><p>Payment confirmed → booking auto-activates</p></div>
+          <div class="fb-step"><div class="fb-dot" style="background:var(--pink)">4</div><p>Driver receives payment confirmation in-app</p></div>
+          <div class="fb-step"><div class="fb-dot" style="background:var(--orange)">5</div><p>Admin sees all transactions in revenue report</p></div>
+        </div>
+      </div>
+
+      <div class="future-block" style="animation-delay:.1s">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(16,185,129,.05),rgba(6,182,212,.05));z-index:0"></div>
+        <div class="fb-header">
+          <div class="fb-icon" style="background:linear-gradient(135deg,var(--g4),var(--p4));color:#fff">🎫</div>
+          <div><h4>QR Ticketing</h4><span>Phase 2 · Paperless boarding</span></div>
+        </div>
+        <div class="fb-steps">
+          <div class="fb-step"><div class="fb-dot" style="background:var(--g4)">1</div><p>After booking → passenger receives QR code in app</p></div>
+          <div class="fb-step"><div class="fb-dot" style="background:var(--p3)">2</div><p>Driver scans QR with their phone camera at boarding</p></div>
+          <div class="fb-step"><div class="fb-dot" style="background:var(--p1)">3</div><p>Seat is verified, passenger count updates automatically</p></div>
+          <div class="fb-step"><div class="fb-dot" style="background:var(--pink)">4</div><p>No cash, no paper — fully digital boarding</p></div>
+        </div>
+      </div>
+
+      <div class="future-block" style="animation-delay:.2s">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(249,115,22,.05),rgba(251,191,36,.05));z-index:0"></div>
+        <div class="fb-header">
+          <div class="fb-icon" style="background:linear-gradient(135deg,var(--orange),var(--yellow));color:#fff">🎓</div>
+          <div><h4>Monthly Passes & Discounts</h4><span>Phase 3 · Loyalty system</span></div>
+        </div>
+        <div class="fb-steps">
+          <div class="fb-step"><div class="fb-dot" style="background:var(--orange)">1</div><p>Students buy monthly pass at discounted rate (e.g. ₹500/month)</p></div>
+          <div class="fb-step"><div class="fb-dot" style="background:var(--yellow)">2</div><p>Pass stored in app — no daily payment needed</p></div>
+          <div class="fb-step"><div class="fb-dot" style="background:var(--g4)">3</div><p>Driver scans pass QR — system logs ride automatically</p></div>
+          <div class="fb-step"><div class="fb-dot" style="background:var(--p1)">4</div><p>Admin sees pass usage in reports for accounting</p></div>
+        </div>
+      </div>
+
+      <div class="future-block" style="animation-delay:.3s">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(236,72,153,.05),rgba(124,58,237,.05));z-index:0"></div>
+        <div class="fb-header">
+          <div class="fb-icon" style="background:linear-gradient(135deg,var(--pink),var(--p1));color:#fff">⭐</div>
+          <div><h4>Driver Ratings</h4><span>Phase 2 · Trust system</span></div>
+        </div>
+        <div class="fb-steps">
+          <div class="fb-step"><div class="fb-dot" style="background:var(--pink)">1</div><p>After trip ends, passenger gets rating prompt (1–5 stars)</p></div>
+          <div class="fb-step"><div class="fb-dot" style="background:var(--p1)">2</div><p>Rating saved to driver's profile in Firestore</p></div>
+          <div class="fb-step"><div class="fb-dot" style="background:var(--orange)">3</div><p>Average rating shown on driver profile on map</p></div>
+          <div class="fb-step"><div class="fb-dot" style="background:var(--g4)">4</div><p>Low-rated drivers flagged for admin review</p></div>
+        </div>
+      </div>
+
+      <div class="future-block" style="animation-delay:.4s">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(14,165,233,.05),rgba(52,211,153,.05));z-index:0"></div>
+        <div class="fb-header">
+          <div class="fb-icon" style="background:linear-gradient(135deg,var(--p3),var(--g4));color:#fff">🤖</div>
+          <div><h4>AI Arrival Prediction</h4><span>Phase 3 · Smart ETA</span></div>
+        </div>
+        <div class="fb-steps">
+          <div class="fb-step"><div class="fb-dot" style="background:var(--p3)">1</div><p>System learns typical bus speeds at different times of day</p></div>
+          <div class="fb-step"><div class="fb-dot" style="background:var(--g4)">2</div><p>Factors in road conditions, weather, peak hours</p></div>
+          <div class="fb-step"><div class="fb-dot" style="background:var(--p1)">3</div><p>Predicts arrival 30 min ahead — even before GPS is near</p></div>
+          <div class="fb-step"><div class="fb-dot" style="background:var(--pink)">4</div><p>Shows confidence: "ETA 8 min ±2 min"</p></div>
+        </div>
+      </div>
+
+      <div class="future-block" style="animation-delay:.5s">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(239,68,68,.05),rgba(249,115,22,.05));z-index:0"></div>
+        <div class="fb-header">
+          <div class="fb-icon" style="background:linear-gradient(135deg,var(--red),var(--orange));color:#fff">📦</div>
+          <div><h4>Lost & Found</h4><span>Phase 3 · Community feature</span></div>
+        </div>
+        <div class="fb-steps">
+          <div class="fb-step"><div class="fb-dot" style="background:var(--red)">1</div><p>Passenger reports lost item — route, time, description</p></div>
+          <div class="fb-step"><div class="fb-dot" style="background:var(--orange)">2</div><p>Admin notifies driver of that trip via push notification</p></div>
+          <div class="fb-step"><div class="fb-dot" style="background:var(--yellow)">3</div><p>Driver marks item found → passenger is notified instantly</p></div>
+          <div class="fb-step"><div class="fb-dot" style="background:var(--g4)">4</div><p>Coordinate pickup at nearest stop</p></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Push notifications demo -->
+  <div class="container" style="margin-top:4rem">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start">
+      <div>
+        <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:800;color:var(--text);margin-bottom:.5rem">🔔 Smart Notifications</h3>
+        <p style="color:var(--muted);font-size:.95rem;margin-bottom:1.5rem">Passengers never miss their ride. The right alert at the right time.</p>
+        <div class="notif-demo">
+          <div class="notif-card" style="animation-delay:0s">
+            <div class="notif-icon" style="background:rgba(124,58,237,.1)">🚌</div>
+            <div><div class="notif-title">Vehicle approaching in 5 minutes!</div><div class="notif-sub">KW-04 · Kupwara → Handwara · ₹50</div></div>
+          </div>
+          <div class="notif-card" style="animation-delay:.2s">
+            <div class="notif-icon" style="background:rgba(52,211,153,.1)">✅</div>
+            <div><div class="notif-title">Booking Confirmed — Seat 4</div><div class="notif-sub">Driver: Bashir Ahmed · 📞 9419XXXXXX</div></div>
+          </div>
+          <div class="notif-card" style="animation-delay:.4s">
+            <div class="notif-icon" style="background:rgba(249,115,22,.1)">⭐</div>
+            <div><div class="notif-title">How was your ride today?</div><div class="notif-sub">Tap to rate Driver Bashir · Kupwara → Handwara</div></div>
+          </div>
+          <div class="notif-card" style="animation-delay:.6s">
+            <div class="notif-icon" style="background:rgba(239,68,68,.1)">⚠️</div>
+            <div><div class="notif-title">KW-07 is now FULL</div><div class="notif-sub">Next bus KW-11 in 12 minutes · 8 seats</div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:800;color:var(--text);margin-bottom:.5rem">🚗 Vehicle Types Supported</h3>
+        <p style="color:var(--muted);font-size:.95rem;margin-bottom:1.5rem">All vehicle types Kupwara uses — all in one system.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <div style="background:#fff;border-radius:16px;padding:1.2rem;border:1.5px solid var(--border);text-align:center;transition:all .3s" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+            <div style="font-size:2.5rem">🚌</div>
+            <div style="font-weight:700;color:var(--text);margin-top:.4rem">Bus</div>
+            <div style="font-size:.75rem;color:var(--muted)">12–40 seats</div>
+            <div style="margin-top:.4rem;padding:.2rem .5rem;background:rgba(124,58,237,.1);border-radius:100px;font-size:.7rem;color:var(--p1);font-weight:600">High Capacity</div>
+          </div>
+          <div style="background:#fff;border-radius:16px;padding:1.2rem;border:1.5px solid var(--border);text-align:center;transition:all .3s" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+            <div style="font-size:2.5rem">🚕</div>
+            <div style="font-weight:700;color:var(--text);margin-top:.4rem">Sumo / Taxi</div>
+            <div style="font-size:.75rem;color:var(--muted)">4–7 seats</div>
+            <div style="margin-top:.4rem;padding:.2rem .5rem;background:rgba(249,115,22,.1);border-radius:100px;font-size:.7rem;color:var(--orange);font-weight:600">Most Common</div>
+          </div>
+          <div style="background:#fff;border-radius:16px;padding:1.2rem;border:1.5px solid var(--border);text-align:center;transition:all .3s" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+            <div style="font-size:2.5rem">🚐</div>
+            <div style="font-weight:700;color:var(--text);margin-top:.4rem">Mini Bus</div>
+            <div style="font-size:.75rem;color:var(--muted)">8–14 seats</div>
+            <div style="margin-top:.4rem;padding:.2rem .5rem;background:rgba(52,211,153,.1);border-radius:100px;font-size:.7rem;color:#059669;font-weight:600">Flexible</div>
+          </div>
+          <div style="background:#fff;border-radius:16px;padding:1.2rem;border:1.5px solid var(--border);text-align:center;transition:all .3s" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+            <div style="font-size:2.5rem">🏎️</div>
+            <div style="font-weight:700;color:var(--text);margin-top:.4rem">Private Taxi</div>
+            <div style="font-size:.75rem;color:var(--muted)">1–4 seats</div>
+            <div style="margin-top:.4rem;padding:.2rem .5rem;background:rgba(236,72,153,.1);border-radius:100px;font-size:.7rem;color:var(--pink);font-weight:600">Express</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ROADMAP ── -->
+<section class="sec-gradient-4" id="roadmap">
+  <div class="container center">
+    <div class="sec-tag tag-blue"><i class="fas fa-flag-checkered"></i> Roadmap</div>
+    <h2 class="sec-title">3 Phases to Full Launch</h2>
+    <p class="sec-sub">Real value delivered from month one — not years later.</p>
+  </div>
+  <div class="container">
+    <div class="roadmap-grid" id="rmgrid">
+      <div class="rm-card rm-1">
+        <div class="rm-phase-num">01</div>
+        <div class="rm-badge" style="background:linear-gradient(135deg,var(--p1),var(--p2))"><i class="fas fa-rocket"></i> Phase 1</div>
+        <h3>Foundation</h3>
+        <div class="rm-duration"><i class="fas fa-calendar-alt"></i> Months 1 – 2</div>
+        <ul class="rm-list">
+          <li><div class="rm-dot" style="background:var(--p1)"></div>Driver phone OTP login</li>
+          <li><div class="rm-dot" style="background:var(--p1)"></div>Live GPS broadcasting</li>
+          <li><div class="rm-dot" style="background:var(--p1)"></div>Passenger map with vehicles</li>
+          <li><div class="rm-dot" style="background:var(--p1)"></div>Route & stop configuration</li>
+          <li><div class="rm-dot" style="background:var(--p1)"></div>Vehicle type display</li>
+          <li><div class="rm-dot" style="background:var(--p1)"></div>Basic admin panel</li>
+          <li><div class="rm-dot" style="background:var(--p1)"></div>ETA calculation</li>
+          <li><div class="rm-dot" style="background:var(--p1)"></div>Driver earnings dashboard</li>
+        </ul>
+      </div>
+      <div class="rm-card rm-2">
+        <div class="rm-phase-num">02</div>
+        <div class="rm-badge" style="background:linear-gradient(135deg,var(--pink),var(--p1))"><i class="fas fa-layer-group"></i> Phase 2</div>
+        <h3>Booking & Fares</h3>
+        <div class="rm-duration"><i class="fas fa-calendar-alt"></i> Months 3 – 4</div>
+        <ul class="rm-list">
+          <li><div class="rm-dot" style="background:var(--pink)"></div>Seat selection & booking</li>
+          <li><div class="rm-dot" style="background:var(--pink)"></div>Fixed fare display pre-booking</li>
+          <li><div class="rm-dot" style="background:var(--pink)"></div>Booking confirmation flow</li>
+          <li><div class="rm-dot" style="background:var(--pink)"></div>Full admin dashboard</li>
+          <li><div class="rm-dot" style="background:var(--pink)"></div>Revenue reports</li>
+          <li><div class="rm-dot" style="background:var(--pink)"></div>Driver ratings (⭐)</li>
+          <li><div class="rm-dot" style="background:var(--pink)"></div>Complaints module</li>
+          <li><div class="rm-dot" style="background:var(--pink)"></div>Push arrival alerts</li>
+        </ul>
+      </div>
+      <div class="rm-card rm-3">
+        <div class="rm-phase-num">03</div>
+        <div class="rm-badge" style="background:linear-gradient(135deg,var(--orange),var(--yellow))"><i class="fas fa-star"></i> Phase 3</div>
+        <h3>Advanced Platform</h3>
+        <div class="rm-duration"><i class="fas fa-calendar-alt"></i> Month 5+</div>
+        <ul class="rm-list">
+          <li><div class="rm-dot" style="background:var(--orange)"></div>UPI / online payments</li>
+          <li><div class="rm-dot" style="background:var(--orange)"></div>QR ticket scanning</li>
+          <li><div class="rm-dot" style="background:var(--orange)"></div>Monthly & student passes</li>
+          <li><div class="rm-dot" style="background:var(--orange)"></div>AI arrival prediction</li>
+          <li><div class="rm-dot" style="background:var(--orange)"></div>Analytics & BI reports</li>
+          <li><div class="rm-dot" style="background:var(--orange)"></div>Traffic alerts</li>
+          <li><div class="rm-dot" style="background:var(--orange)"></div>Lost & found system</li>
+          <li><div class="rm-dot" style="background:var(--orange)"></div>Accessibility mode</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ── -->
+<section style="padding:6rem 2rem;background:var(--bg)" id="contact">
+  <div class="container">
+    <div class="cta-box">
+      <div class="blob-wrap" style="border-radius:32px">
+        <div class="blob" style="width:350px;height:350px;background:rgba(255,255,255,.1);top:-100px;left:-50px;filter:blur(40px)"></div>
+        <div class="blob" style="width:300px;height:300px;background:rgba(255,255,255,.08);bottom:-80px;right:-30px;filter:blur(40px);animation-delay:-5s"></div>
+      </div>
+      <div style="position:relative;z-index:1">
+        <div style="font-size:3.5rem;margin-bottom:1rem">🚀</div>
+          <a href="mailto:darajaz033@gmail.com" class="btn-white"><i class="fas fa-envelope"></i> Start the Project</a>
+          <a href="#home" class="btn-ghost2"><i class="fas fa-arrow-up"></i> Back to Top</a>
+        </div>
+        <p style="margin-top:2rem;color:rgba(255,255,255,.6);font-size:.85rem">Prepared by DarAjaz033 · Trans App Blueprint v2.0 · 2025</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="f-logo">Trans<span>App</span></div>
+  <p style="margin-top:.4rem">Kupwara Smart Transportation System</p>
+  <p style="margin-top:.3rem">Built with ❤️ for the people of Kupwara, Kashmir</p>
+</footer>
+
+<script>
+// ── Scroll progress bar ──
+window.addEventListener('scroll',()=>{
+  const bar=document.getElementById('progress-bar');
+  const pct=(window.scrollY/(document.body.scrollHeight-window.innerHeight))*100;
+  bar.style.width=pct+'%';
+  // scroll to top btn
+  const st=document.getElementById('scrolltop');
+  st.classList.toggle('show',window.scrollY>400);
+  // nav active links
+  const sections=['home','apps','how','booking','driver','gps','fares','admin','db','tech','future','roadmap'];
+  let current='';
+  sections.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el&&window.scrollY>=el.offsetTop-120)current=id;
+  });
+  document.querySelectorAll('.nav-link').forEach(a=>{
+    a.style.color=a.getAttribute('href')==='#'+current?'var(--p1)':'var(--muted)';
+    a.style.fontWeight=a.getAttribute('href')==='#'+current?'700':'500';
+  });
+});
+
+// ── Mobile menu ──
+function toggleMenu(){
+  const m=document.getElementById('mobile-menu');
+  const h=document.getElementById('hamburger');
+  m.classList.toggle('open');
+  h.classList.toggle('open');
+}
+function closeMenu(){
+  document.getElementById('mobile-menu').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+}
+
+// ── Animated tabs ──
+const tabColors=['linear-gradient(135deg,var(--p1),var(--pink))','linear-gradient(135deg,var(--orange),var(--yellow))','linear-gradient(135deg,var(--p2),var(--p3))'];
+function switchAtab(idx){
+  const nav=document.getElementById('atabs-nav');
+  const btns=nav.querySelectorAll('.atab-btn');
+  const slider=document.getElementById('atabs-slider');
+  const panels=document.querySelectorAll('.atab-panel');
+  // move slider
+  const btnW=btns[0].offsetWidth;
+  const gap=8;
+  slider.style.left=(idx*(btnW+gap)+4)+'px';
+  slider.style.width=btnW+'px';
+  slider.style.background=tabColors[idx];
+  btns.forEach((b,i)=>b.classList.toggle('active',i===idx));
+  panels.forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+// init slider position
+window.addEventListener('load',()=>{
+  const nav=document.getElementById('atabs-nav');
+  const btn=nav.querySelector('.atab-btn');
+  const slider=document.getElementById('atabs-slider');
+  slider.style.left='4px';
+  slider.style.width=btn.offsetWidth+'px';
+});
+
+// ── Ripple effect ──
+function addRipple(e){
+  const el=e.currentTarget;
+  const r=document.createElement('span');
+  r.className='ripple-wave';
+  const rect=el.getBoundingClientRect();
+  const size=Math.max(rect.width,rect.height)*2;
+  r.style.cssText=`width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px`;
+  el.appendChild(r);
+  setTimeout(()=>r.remove(),700);
+}
+document.querySelectorAll('.ripple-wrap,.atab-btn,.btn-solid,.btn-outline,.nav-cta,.rm-card,.feat-card,.flow-step').forEach(el=>{
+  if(!el.classList.contains('ripple-wrap'))el.classList.add('ripple-wrap');
+  el.style.position='relative';
+  el.style.overflow='hidden';
+  el.addEventListener('click',addRipple);
+});
+
+// ── Animated counters ──
+function animateCounter(el){
+  const t=parseInt(el.dataset.t),start=Date.now(),dur=1800;
+  const tick=()=>{
+    const p=Math.min((Date.now()-start)/dur,1);
+    const ease=1-Math.pow(1-p,3);
+    el.textContent=Math.round(t*ease);
+    if(p<1)requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+// ── Intersection observer ──
+const io=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting)return;
+    const el=e.target;
+    if(el.classList.contains('flow-step'))el.classList.add('vis');
+    if(el.classList.contains('feat-card'))el.classList.add('vis');
+    if(el.classList.contains('reg-step'))el.classList.add('vis');
+    if(el.classList.contains('tech-pill'))el.classList.add('vis');
+    if(el.classList.contains('admin-card'))el.classList.add('vis');
+    if(el.classList.contains('rm-card'))el.classList.add('vis');
+    if(el.classList.contains('counter'))animateCounter(el);
+    io.unobserve(el);
+  });
+},{threshold:.12});
+
+document.querySelectorAll('.flow-step,.feat-card,.reg-step,.tech-pill,.admin-card,.rm-card,.counter').forEach(el=>io.observe(el));
+
+// ── Stagger delays ──
+document.querySelectorAll('#howsteps .flow-step').forEach((el,i)=>el.style.animationDelay=`${i*.12}s`);
+document.querySelectorAll('#pfeats .feat-card').forEach((el,i)=>el.style.animationDelay=`${i*.1}s`);
+document.querySelectorAll('#dfeats .feat-card').forEach((el,i)=>el.style.animationDelay=`${i*.1}s`);
+document.querySelectorAll('#afeats .feat-card').forEach((el,i)=>el.style.animationDelay=`${i*.1}s`);
+document.querySelectorAll('#regtl .reg-step').forEach((el,i)=>el.style.animationDelay=`${i*.15}s`);
+document.querySelectorAll('#techpills .tech-pill').forEach((el,i)=>el.style.animationDelay=`${i*.08}s`);
+document.querySelectorAll('#admincards .admin-card').forEach((el,i)=>el.style.animationDelay=`${i*.1}s`);
+document.querySelectorAll('#rmgrid .rm-card').forEach((el,i)=>el.style.animationDelay=`${i*.15}s`);
+
+// ── Nav scroll ──
+window.addEventListener('scroll',()=>{
+  const n=document.getElementById('nav');
+  n.style.boxShadow=window.scrollY>30?'0 4px 20px rgba(0,0,0,.08)':'none';
+});
+
+// ── Booking flow stagger ──
+document.querySelectorAll('#bflow .bf-card').forEach((el,i)=>{
+  el.style.opacity=0;el.style.transform='translateY(20px)';el.style.transition='all .4s ease';
+  setTimeout(()=>{el.style.opacity=1;el.style.transform='translateY(0)';},400+i*120);
+});
+
+// ── Animate future blocks ──
+const fobs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){e.target.style.opacity=1;e.target.style.transform='translateY(0)';fobs.unobserve(e.target);}
+  });
+},{threshold:.1});
+document.querySelectorAll('.future-block').forEach((el,i)=>{
+  el.style.opacity=0;el.style.transform='translateY(30px)';el.style.transition=`all .6s ease ${i*.1}s`;
+  fobs.observe(el);
+});
+
+// Animate admin bars when visible
+const barObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){e.target.querySelectorAll('.ac-fill').forEach(f=>f.style.animation='barGrow 1.5s ease forwards');}
+  });
+},{threshold:.3});
+document.querySelectorAll('#admincards').forEach(el=>barObs.observe(el));
+
+// ── mapPulse keyframes via JS ──
+const style=document.createElement('style');
+style.textContent='@keyframes mapPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.6);opacity:.6}}';
+document.head.appendChild(style);
+</script>
+</body>
+</html>
